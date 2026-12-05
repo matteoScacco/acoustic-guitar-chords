@@ -1,0 +1,2810 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AcousticChord Pro — Architettura e Teoria degli Accordi per Chitarra Acustica</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#3b82f6',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Stili di base puliti e minimalisti */
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    /* Utility per nascondere scrollbar nelle tab orizzontali mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-0">
+
+  <!-- TOP HEADER PROFESSIONALE -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Logo e Titolo -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-900 tracking-tight text-base sm:text-lg">AcousticChord<span class="text-brand-600">Pro</span></span>
+              <span id="header-tuning-badge" class="hidden lg:inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                6 &amp; 12 Corde • Mi-La-Re-Sol-Si-Mi
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 truncate">Motore Armonico &amp; Prontuario Chitarra Acustica</p>
+          </div>
+        </div>
+
+        <!-- Controlli Globali (Notazione IT/INT) -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Selettore Notazione (Italiana Default vs Internazionale) -->
+          <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" role="group" aria-label="Notazione musicale">
+            <button type="button" id="btn-not-it" onclick="App.setNotationMode('it')" class="px-2.5 py-1.5 text-xs font-semibold rounded-md transition bg-white text-brand-700 shadow-sm" title="Notazione Italiana (Do, Re, Mi...)">
+              Do Re Mi
+            </button>
+            <button type="button" id="btn-not-en" onclick="App.setNotationMode('en')" class="px-2.5 py-1.5 text-xs font-medium rounded-md transition text-slate-600 hover:text-slate-900" title="Notazione Internazionale (C, D, E...)">
+              C D E
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigazione Desktop -->
+      <nav class="hidden md:flex items-center gap-1 -mb-px" aria-label="Navigazione principale">
+        <button type="button" data-nav="archive" onclick="App.navigate('archive')" class="nav-tab-desktop px-4 py-3 text-sm font-medium border-b-2 border-brand-600 text-brand-600 flex items-center gap-2">
+          <span>Archivio Accordi</span>
+          <span id="badge-total-chords" class="text-xs bg-brand-50 text-brand-700 px-1.5 py-0.5 rounded-full font-mono">0</span>
+        </button>
+        <button type="button" data-nav="slash" onclick="App.navigate('slash')" class="nav-tab-desktop px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300">
+          Slash Chords &amp; Bassi
+        </button>
+        <button type="button" data-nav="builder" onclick="App.navigate('builder')" class="nav-tab-desktop px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300">
+          Costruttore
+        </button>
+        <button type="button" data-nav="reverse" onclick="App.navigate('reverse')" class="nav-tab-desktop px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300">
+          Ricerca Inversa
+        </button>
+        <button type="button" data-nav="saved" onclick="App.navigate('saved')" class="nav-tab-desktop px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 flex items-center gap-1.5">
+          <span>Preferiti &amp; Cronologia</span>
+          <span id="badge-fav-count" class="text-xs bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded-full font-mono">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- SEZIONE 1: ARCHIVIO COMPLETO DEGLI ACCORDI                -->
+    <!-- ========================================================= -->
+    <section id="view-archive" class="space-y-5">
+      <!-- Selettore Fondamentali in alto + Filtri Essenziali -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <!-- Selettore rapido delle 12 Tonalità Cromatiche in primo piano -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">1. Seleziona Nota Fondamentale</span>
+            <span id="archive-results-count" class="text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">0 accordi</span>
+          </div>
+          <div id="root-selector-bar" class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Seleziona nota fondamentale">
+            <!-- Popolato dinamicamente via JS -->
+          </div>
+        </div>
+
+        <!-- Filtri Famiglia e Tipo di Posizione -->
+        <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="filter-family" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">2. Famiglia Armonica</label>
+            <select id="filter-family" onchange="App.handleArchiveFilter()" aria-label="Filtra per famiglia" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white">
+              <option value="all">Tutte le famiglie</option>
+              <option value="triads">Maggiori e Minori</option>
+              <option value="sevenths">Settime (7, Maj7, m7...)</option>
+              <option value="dim_aug">Diminuiti e Aumentati</option>
+              <option value="suspended">Sospesi (Sus2, Sus4)</option>
+              <option value="extended">Estesi (9, 11, 13)</option>
+              <option value="altered">Alterati (b5, #5, b9, #9...)</option>
+              <option value="added">Add &amp; Seste (6, 6/9, add9)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-voicing-type" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">3. Tipo di Diteggiatura</label>
+            <select id="filter-voicing-type" onchange="App.handleArchiveFilter()" aria-label="Filtra per tipo diteggiatura" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white">
+              <option value="all">Tutte le posizioni</option>
+              <option value="open">Posizione aperta</option>
+              <option value="barre">Posizione con barrè</option>
+              <option value="movable">Posizione mobile</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Griglia Risultati Archivio -->
+      <div id="archive-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Schede accordi generate dinamicamente -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEZIONE 2: SLASH CHORDS E NOTE AL BASSO                   -->
+    <!-- ========================================================= -->
+    <section id="view-slash" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Slash Chords &amp; Note al Basso</h1>
+          <p class="text-sm text-slate-600 mt-1">Combina un accordo con una nota al basso specifica. Il motore distingue automaticamente tra rivolti propri (1°, 2°, 3° rivolto) e slash chords con basso aggiunto/pedale.</p>
+        </div>
+
+        <!-- Esempi Rapidi -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1">Esempi classici:</span>
+          <button type="button" onclick="App.applySlashPreset(0, 'maj', 4)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-xs font-mono font-semibold text-slate-800 border border-slate-200 transition">Do/Mi (C/E)</button>
+          <button type="button" onclick="App.applySlashPreset(7, 'maj', 11)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-xs font-mono font-semibold text-slate-800 border border-slate-200 transition">Sol/Si (G/B)</button>
+          <button type="button" onclick="App.applySlashPreset(2, 'maj', 6)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-xs font-mono font-semibold text-slate-800 border border-slate-200 transition">Re/Fa# (D/F#)</button>
+          <button type="button" onclick="App.applySlashPreset(9, 'min', 0)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-xs font-mono font-semibold text-slate-800 border border-slate-200 transition">Lam/Do (Am/C)</button>
+          <button type="button" onclick="App.applySlashPreset(5, 'maj', 9)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-xs font-mono font-semibold text-slate-800 border border-slate-200 transition">Fa/La (F/A)</button>
+          <button type="button" onclick="App.applySlashPreset(5, 'maj', 7)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-xs font-mono font-semibold text-slate-800 border border-slate-200 transition">Fa/Sol (F/G - Non rivolto)</button>
+        </div>
+
+        <!-- Selettori Interattivi -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+          <div>
+            <label for="slash-root" class="block text-xs font-semibold text-slate-700 mb-1.5">Nota Fondamentale Accordo</label>
+            <select id="slash-root" onchange="App.updateSlashTool()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-600"></select>
+          </div>
+          <div>
+            <label for="slash-type" class="block text-xs font-semibold text-slate-700 mb-1.5">Qualità / Tipologia</label>
+            <select id="slash-type" onchange="App.updateSlashTool()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-600"></select>
+          </div>
+          <div>
+            <label for="slash-bass" class="block text-xs font-semibold text-slate-700 mb-1.5">Nota al Basso (Nota più grave)</label>
+            <select id="slash-bass" onchange="App.updateSlashTool()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-600"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risultato Analisi Slash Chord -->
+      <div id="slash-result-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEZIONE 3: CHORD BUILDER (COSTRUTTORE PERSONALIZZATO)     -->
+    <!-- ========================================================= -->
+    <section id="view-builder" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Chord Builder — Costruttore Armonico</h1>
+            <p class="text-sm text-slate-600 mt-1">Componi un accordo partendo dalla fondamentale, aggiungi estensioni, alterazioni o una nota al basso e genera diteggiature verificate.</p>
+          </div>
+          <button type="button" onclick="App.resetBuilder()" class="self-start px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+            Reimposta Builder
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Fondamentale -->
+          <div>
+            <label for="builder-root" class="block text-xs font-semibold text-slate-700 mb-1.5">1. Fondamentale</label>
+            <select id="builder-root" onchange="App.updateBuilder()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600"></select>
+          </div>
+
+          <!-- Struttura Base -->
+          <div>
+            <label for="builder-base" class="block text-xs font-semibold text-slate-700 mb-1.5">2. Struttura Base</label>
+            <select id="builder-base" onchange="App.updateBuilder()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600">
+              <option value="maj">Triade Maggiore (1 - 3 - 5)</option>
+              <option value="min">Triade Minore (1 - b3 - 5)</option>
+              <option value="sus2">Sospeso 2 (1 - 2 - 5)</option>
+              <option value="sus4">Sospeso 4 (1 - 4 - 5)</option>
+              <option value="dim">Diminuita (1 - b3 - b5)</option>
+              <option value="aug">Aumentata (1 - 3 - #5)</option>
+              <option value="7">Settima Dominante (1 - 3 - 5 - b7)</option>
+              <option value="maj7">Settima Maggiore (1 - 3 - 5 - 7)</option>
+              <option value="m7">Minore Settima (1 - b3 - 5 - b7)</option>
+              <option value="m7b5">Semidiminuito (1 - b3 - b5 - b7)</option>
+              <option value="dim7">Diminuito 7 (1 - b3 - b5 - bb7)</option>
+              <option value="6">Sesta Maggiore (1 - 3 - 5 - 6)</option>
+              <option value="m6">Minore Sesta (1 - b3 - 5 - 6)</option>
+            </select>
+          </div>
+
+          <!-- Nota al basso opzionale -->
+          <div>
+            <label for="builder-bass" class="block text-xs font-semibold text-slate-700 mb-1.5">3. Basso Opzionale</label>
+            <select id="builder-bass" onchange="App.updateBuilder()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-600"></select>
+          </div>
+
+          <!-- Filtro Difficoltà Diteggiature -->
+          <div>
+            <span class="block text-xs font-semibold text-slate-700 mb-1.5">4. Livello Diteggiature</span>
+            <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
+              <button type="button" onclick="App.setBuilderDifficulty('all')" data-bdiff="all" class="bdiff-btn flex-1 py-1.5 text-xs font-semibold rounded-md bg-white text-brand-700 shadow-2xs">Tutte</button>
+              <button type="button" onclick="App.setBuilderDifficulty('Principiante')" data-bdiff="Principiante" class="bdiff-btn flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600">Base</button>
+              <button type="button" onclick="App.setBuilderDifficulty('Intermedio')" data-bdiff="Intermedio" class="bdiff-btn flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600">Interm.</button>
+              <button type="button" onclick="App.setBuilderDifficulty('Avanzato')" data-bdiff="Avanzato" class="bdiff-btn flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600">Avanz.</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estensioni & Alterazioni Aggiuntive -->
+        <div class="pt-2 border-t border-slate-100">
+          <span class="block text-xs font-semibold text-slate-700 mb-2">5. Estensioni e Alterazioni Aggiuntive (facoltative):</span>
+          <div id="builder-extensions" class="flex flex-wrap gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-mono font-medium">
+              <input type="checkbox" value="9" onchange="App.updateBuilder()" class="rounded text-brand-600 focus:ring-brand-500"> +9
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-mono font-medium">
+              <input type="checkbox" value="b9" onchange="App.updateBuilder()" class="rounded text-brand-600 focus:ring-brand-500"> +b9
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-mono font-medium">
+              <input type="checkbox" value="#9" onchange="App.updateBuilder()" class="rounded text-brand-600 focus:ring-brand-500"> +#9
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-mono font-medium">
+              <input type="checkbox" value="11" onchange="App.updateBuilder()" class="rounded text-brand-600 focus:ring-brand-500"> +11
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-mono font-medium">
+              <input type="checkbox" value="#11" onchange="App.updateBuilder()" class="rounded text-brand-600 focus:ring-brand-500"> +#11
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-mono font-medium">
+              <input type="checkbox" value="13" onchange="App.updateBuilder()" class="rounded text-brand-600 focus:ring-brand-500"> +13
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs font-mono font-medium">
+              <input type="checkbox" value="b13" onchange="App.updateBuilder()" class="rounded text-brand-600 focus:ring-brand-500"> +b13
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output Dinamico del Builder -->
+      <div id="builder-output" class="space-y-5"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEZIONE 4: REVERSE CHORD FINDER (RICERCA INVERSA)         -->
+    <!-- ========================================================= -->
+    <section id="view-reverse" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Reverse Chord Finder</h1>
+            <p class="text-sm text-slate-600 mt-1">Tocca le corde sulla tastiera interattiva oppure seleziona direttamente le note per identificare gli accordi compatibili (anche senza indicare la corda a vuoto).</p>
+          </div>
+          <button type="button" onclick="App.clearReverseFinder()" class="self-start px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
+            Azzera Selezione
+          </button>
+        </div>
+
+        <!-- Tastiera Interattiva a 6 Corde x 12 Tasti -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-700 uppercase tracking-wider">Tastiera Interattiva (Tocca i tasti o le corde a vuoto "0")</span>
+            <span id="reverse-selected-notes-badge" class="text-xs font-mono font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-md border border-brand-200">
+              Note selezionate: nessuna
+            </span>
+          </div>
+          <div class="overflow-x-auto pb-2 border border-slate-200 rounded-xl bg-slate-50 p-3">
+            <div id="interactive-fretboard-container" class="min-w-[680px]">
+              <!-- Generato via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Selettore Rapido Note Cromatiche -->
+        <div class="pt-2 border-t border-slate-100">
+          <span class="block text-xs font-semibold text-slate-600 mb-2">Oppure seleziona direttamente le classi di altezza (Pitch Classes):</span>
+          <div id="reverse-note-buttons" class="flex flex-wrap gap-1.5">
+            <!-- 12 note cromatiche -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Risultati Riconoscimento Inverso -->
+      <div id="reverse-results-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEZIONE 5: PREFERITI E CRONOLOGIA                         -->
+    <!-- ========================================================= -->
+    <section id="view-saved" class="hidden space-y-6">
+      <!-- Preferiti -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Accordi Preferiti</h2>
+            <p class="text-xs text-slate-500">Salvati localmente nel tuo dispositivo per accesso immediato.</p>
+          </div>
+          <button type="button" id="btn-clear-favs" onclick="App.clearFavorites()" class="hidden text-xs font-medium text-rose-600 hover:underline">Svuota preferiti</button>
+        </div>
+        <div id="favorites-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- Cronologia -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Ultimi Accordi Consultati</h2>
+            <p class="text-xs text-slate-500">Cronologia recente delle schede aperte.</p>
+          </div>
+          <button type="button" id="btn-clear-hist" onclick="App.clearHistory()" class="hidden text-xs font-medium text-slate-500 hover:text-slate-800 hover:underline">Cancella cronologia</button>
+        </div>
+        <div id="history-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODALE SCHEDA DETTAGLIO COMPLETA (MOBILE-FIRST DESIGN)    -->
+  <!-- ========================================================= -->
+  <div id="chord-detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/70 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modal-chord-title">
+    <div class="min-h-screen sm:px-4 sm:py-6 flex items-stretch sm:items-start justify-center">
+      <div class="bg-white w-full min-h-screen sm:min-h-0 sm:max-w-5xl sm:rounded-2xl sm:border sm:border-slate-200 shadow-2xl flex flex-col">
+        <!-- Header Modale Sticky Mobile-Friendly -->
+        <div class="sticky top-0 z-20 px-4 py-3.5 sm:px-6 sm:py-4 bg-white/95 backdrop-blur-xs border-b border-slate-200 flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="modal-chord-title" class="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight truncate">Do Maggiore</h2>
+              <span id="modal-chord-symbol" class="px-2.5 py-0.5 rounded-md bg-brand-600 text-white font-mono text-xs sm:text-sm font-bold shrink-0">Do</span>
+              <span id="modal-chord-inversion-badge" class="hidden px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-semibold"></span>
+            </div>
+            <p id="modal-chord-subtitle" class="text-xs text-slate-500 truncate mt-0.5">Triade Maggiore • Fondamentale: Do</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="modal-fav-btn" onclick="App.toggleModalFavorite()" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:text-brand-600 active:scale-95 transition" title="Salva nei preferiti" aria-label="Salva nei preferiti">
+              <svg id="modal-fav-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+              </svg>
+            </button>
+            <button type="button" onclick="App.closeModal()" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:text-slate-900 hover:bg-slate-100 active:scale-95 transition" aria-label="Chiudi scheda">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Body Modale: Ottimizzato per Smartphone e Desktop -->
+        <div id="modal-chord-body" class="p-4 sm:p-6 pb-12 sm:pb-6 flex-1 space-y-6">
+          <!-- Popolato dinamicamente dal motore teorico -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR (MOBILE FIRST - 5 TAB PULITE) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 px-1 py-1.5 flex items-center justify-around shadow-lg" aria-label="Navigazione mobile">
+    <button type="button" data-nav="archive" onclick="App.navigate('archive')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-brand-600">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+      <span class="text-[11px] font-semibold mt-0.5">Archivio</span>
+    </button>
+    <button type="button" data-nav="slash" onclick="App.navigate('slash')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>
+      <span class="text-[11px] font-medium mt-0.5">Slash</span>
+    </button>
+    <button type="button" data-nav="builder" onclick="App.navigate('builder')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+      <span class="text-[11px] font-medium mt-0.5">Builder</span>
+    </button>
+    <button type="button" data-nav="reverse" onclick="App.navigate('reverse')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <span class="text-[11px] font-medium mt-0.5">Inversa</span>
+    </button>
+    <button type="button" data-nav="saved" onclick="App.navigate('saved')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+      <span class="text-[11px] font-medium mt-0.5">Preferiti</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- MOTORE MUSICALE, DATABASE E LOGICA APPLICATIVA            -->
+  <!-- ========================================================= -->
+  <script>
+    /**
+     * ============================================================================
+     * MODULO 1: MUSIC THEORY ENGINE (Motore Teorico-Armonico Puro)
+     * Supporta notazione Italiana (Do, Re, Mi, Fa, Sol, La, Si - DEFAULT) e
+     * Internazionale (C, D, E, F, G, A, B), gestendo enarmonia e spelling diatonico.
+     * ============================================================================
+     */
+    const MusicTheoryEngine = (() => {
+      // 12 classi di altezza cromatiche (pitch classes 0..11) - Internazionale
+      const CHROMATIC_SHARP_EN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const CHROMATIC_FLAT_EN  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+      const DUAL_LABELS_EN     = ['C', 'C# / Db', 'D', 'D# / Eb', 'E', 'F', 'F# / Gb', 'G', 'G# / Ab', 'A', 'A# / Bb', 'B'];
+
+      // 12 classi di altezza cromatiche - Italiana
+      const CHROMATIC_SHARP_IT = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+      const CHROMATIC_FLAT_IT  = ['Do', 'Reb', 'Re', 'Mib', 'Mi', 'Fa', 'Solb', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
+      const DUAL_LABELS_IT     = ['Do', 'Do# / Reb', 'Re', 'Re# / Mib', 'Mi', 'Fa', 'Fa# / Solb', 'Sol', 'Sol# / Lab', 'La', 'La# / Sib', 'Si'];
+
+      // Mappa conversione lettere naturali EN <-> IT
+      const LETTERS_EN = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+      const EN_TO_IT_MAP = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+      const LETTER_BASE_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+      // Accordatura standard chitarra acustica (6 e 12 corde): MIDI numbers
+      // Corda 6 (Mi2=40), Corda 5 (La2=45), Corda 4 (Re3=50), Corda 3 (Sol3=55), Corda 2 (Si3=59), Corda 1 (Mi4=64)
+      const STANDARD_TUNING_MIDI = [40, 45, 50, 55, 59, 64];
+      const STRING_NAMES_IT = ['6ª (Mi)', '5ª (La)', '4ª (Re)', '3ª (Sol)', '2ª (Si)', '1ª (mi)'];
+      const STRING_NAMES_EN = ['6ª (E)', '5ª (A)', '4ª (D)', '3ª (G)', '2ª (B)', '1ª (e)'];
+
+      function getStringNames(notationMode = 'it') {
+        return notationMode === 'it' ? STRING_NAMES_IT : STRING_NAMES_EN;
+      }
+
+      // Converte un nome nota anglosassone (es. "F#", "Bb", "Ebb") nella notazione richiesta
+      function formatNoteName(enNote, notationMode = 'it') {
+        if (!enNote || notationMode === 'en') return enNote;
+        const baseLetter = enNote.charAt(0).toUpperCase();
+        const accidental = enNote.slice(1);
+        const itBase = EN_TO_IT_MAP[baseLetter];
+        return itBase ? `${itBase}${accidental}` : enNote;
+      }
+
+      // Definizione degli intervalli musicali standard
+      const INTERVAL_DEFS = {
+        '1':   { semitones: 0,  step: 0, degree: 'I',     name: 'Fondamentale (Unisono)', role: 'root' },
+        'b2':  { semitones: 1,  step: 1, degree: 'bII',   name: 'Seconda minore', role: 'ext' },
+        '2':   { semitones: 2,  step: 1, degree: 'II',    name: 'Seconda maggiore', role: 'ext' },
+        '#2':  { semitones: 3,  step: 1, degree: '#II',   name: 'Seconda aumentata', role: 'ext' },
+        'b3':  { semitones: 3,  step: 2, degree: 'bIII',  name: 'Terza minore', role: 'third' },
+        '3':   { semitones: 4,  step: 2, degree: 'III',   name: 'Terza maggiore', role: 'third' },
+        '4':   { semitones: 5,  step: 3, degree: 'IV',    name: 'Quarta giusta', role: 'ext' },
+        '#4':  { semitones: 6,  step: 3, degree: '#IV',   name: 'Quarta aumentata', role: 'ext' },
+        'b5':  { semitones: 6,  step: 4, degree: 'bV',    name: 'Quinta diminuita', role: 'fifth' },
+        '5':   { semitones: 7,  step: 4, degree: 'V',     name: 'Quinta giusta', role: 'fifth' },
+        '#5':  { semitones: 8,  step: 4, degree: '#V',    name: 'Quinta aumentata', role: 'fifth' },
+        '6':   { semitones: 9,  step: 5, degree: 'VI',    name: 'Sesta maggiore', role: 'ext' },
+        'bb7': { semitones: 9,  step: 6, degree: 'bbVII', name: 'Settima diminuita', role: 'seventh' },
+        'b7':  { semitones: 10, step: 6, degree: 'bVII',  name: 'Settima minore', role: 'seventh' },
+        '7':   { semitones: 11, step: 6, degree: 'VII',   name: 'Settima maggiore', role: 'seventh' },
+        'b9':  { semitones: 13, step: 1, degree: 'bIX',   name: 'Nona minore', role: 'ext' },
+        '9':   { semitones: 14, step: 1, degree: 'IX',    name: 'Nona maggiore', role: 'ext' },
+        '#9':  { semitones: 15, step: 1, degree: '#IX',   name: 'Nona aumentata', role: 'ext' },
+        '11':  { semitones: 17, step: 3, degree: 'XI',    name: 'Undicesima giusta', role: 'ext' },
+        '#11': { semitones: 18, step: 3, degree: '#XI',   name: 'Undicesima aumentata', role: 'ext' },
+        'b13': { semitones: 20, step: 5, degree: 'bXIII', name: 'Tredicesima minore', role: 'ext' },
+        '13':  { semitones: 21, step: 5, degree: 'XIII',  name: 'Tredicesima maggiore', role: 'ext' }
+      };
+
+      // Catalogo completo delle tipologie di accordi
+      const CHORD_TYPES = [
+        // Maggiori e Minori
+        { id: 'maj',     symbol: '',       name: 'Maggiore (Major)',           family: 'triads',    intervals: ['1', '3', '5'],               structure: 'Triade maggiore (Fondamentale + 3ª maggiore + 5ª giusta)' },
+        { id: 'min',     symbol: 'm',      name: 'Minore (Minor)',             family: 'triads',    intervals: ['1', 'b3', '5'],              structure: 'Triade minore (Fondamentale + 3ª minore + 5ª giusta)' },
+        { id: 'add9',    symbol: 'add9',   name: 'Maggiore add9',              family: 'added',     intervals: ['1', '3', '5', '9'],          structure: 'Triade maggiore con aggiunta di 9ª maggiore (senza 7ª)' },
+        { id: 'madd9',   symbol: 'm(add9)',name: 'Minore add9',                family: 'added',     intervals: ['1', 'b3', '5', '9'],         structure: 'Triade minore con aggiunta di 9ª maggiore (senza 7ª)' },
+        { id: '6',       symbol: '6',      name: 'Maggiore 6',                 family: 'added',     intervals: ['1', '3', '5', '6'],          structure: 'Triade maggiore con 6ª maggiore aggiunta' },
+        { id: 'm6',      symbol: 'm6',     name: 'Minore 6',                   family: 'added',     intervals: ['1', 'b3', '5', '6'],         structure: 'Triade minore con 6ª maggiore aggiunta' },
+        { id: '6_9',     symbol: '6/9',    name: 'Maggiore 6/9',               family: 'added',     intervals: ['1', '3', '5', '6', '9'],     structure: 'Accordo pentatonico maggiore con 6ª e 9ª maggiore (senza 7ª)' },
+
+        // Settime
+        { id: '7',       symbol: '7',      name: 'Settima di Dominante (7)',   family: 'sevenths',  intervals: ['1', '3', '5', 'b7'],         structure: 'Quadriade di dominante (Triade maggiore + 7ª minore)' },
+        { id: 'maj7',    symbol: 'maj7',   name: 'Settima Maggiore (7+)',      family: 'sevenths',  intervals: ['1', '3', '5', '7'],          structure: 'Quadriade maggiore (Triade maggiore + 7ª maggiore)' },
+        { id: 'm7',      symbol: 'm7',     name: 'Minore Settima (m7)',        family: 'sevenths',  intervals: ['1', 'b3', '5', 'b7'],        structure: 'Quadriade minore (Triade minore + 7ª minore)' },
+        { id: 'm7b5',    symbol: 'm7b5',   name: 'Semidiminuito (m7b5)',       family: 'sevenths',  intervals: ['1', 'b3', 'b5', 'b7'],       structure: 'Accordo semidiminuito (Triade diminuita + 7ª minore)' },
+        { id: 'dim7',    symbol: 'dim7',   name: 'Diminuito Settima (dim7)',   family: 'dim_aug',   intervals: ['1', 'b3', 'b5', 'bb7'],      structure: 'Quadriade simmetrica di terze minori sovrapposte' },
+        { id: 'maj7s5',  symbol: 'maj7#5', name: 'Settima Maggiore #5',        family: 'sevenths',  intervals: ['1', '3', '#5', '7'],         structure: 'Triade aumentata con 7ª maggiore' },
+        { id: 'mMaj7',   symbol: 'm(maj7)',name: 'Minore-Maggiore 7',          family: 'sevenths',  intervals: ['1', 'b3', '5', '7'],         structure: 'Triade minore con 7ª maggiore' },
+
+        // Diminuiti e Aumentati
+        { id: 'dim',     symbol: 'dim',    name: 'Diminuito (dim)',            family: 'dim_aug',   intervals: ['1', 'b3', 'b5'],             structure: 'Triade diminuita (Fondamentale + 3ª minore + 5ª diminuita)' },
+        { id: 'aug',     symbol: 'aug',    name: 'Aumentato (aug)',            family: 'dim_aug',   intervals: ['1', '3', '#5'],              structure: 'Triade aumentata (Fondamentale + 3ª maggiore + 5ª aumentata)' },
+        { id: 'aug7',    symbol: '7#5',    name: 'Aumentato Settima (7#5)',    family: 'dim_aug',   intervals: ['1', '3', '#5', 'b7'],        structure: 'Triade aumentata con 7ª minore di dominante' },
+
+        // Sospesi
+        { id: 'sus2',    symbol: 'sus2',   name: 'Sospeso 2 (sus2)',           family: 'suspended', intervals: ['1', '2', '5'],               structure: 'Accordo sospeso: 3ª sostituita dalla 2ª maggiore' },
+        { id: 'sus4',    symbol: 'sus4',   name: 'Sospeso 4 (sus4)',           family: 'suspended', intervals: ['1', '4', '5'],               structure: 'Accordo sospeso: 3ª sostituita dalla 4ª giusta' },
+        { id: '7sus2',   symbol: '7sus2',  name: 'Settima Sospeso 2 (7sus2)',  family: 'suspended', intervals: ['1', '2', '5', 'b7'],         structure: 'Accordo di settima sospeso con 2ª maggiore al posto della 3ª' },
+        { id: '7sus4',   symbol: '7sus4',  name: 'Settima Sospeso 4 (7sus4)',  family: 'suspended', intervals: ['1', '4', '5', 'b7'],         structure: 'Accordo di settima sospeso con 4ª giusta al posto della 3ª' },
+
+        // Estesi
+        { id: '9',       symbol: '9',      name: 'Nona di Dominante (9)',      family: 'extended',  intervals: ['1', '3', '5', 'b7', '9'],    structure: 'Accordo di dominante esteso alla 9ª maggiore' },
+        { id: 'maj9',    symbol: 'maj9',   name: 'Maggiore 9 (maj9)',          family: 'extended',  intervals: ['1', '3', '5', '7', '9'],     structure: 'Accordo maggiore 7 esteso alla 9ª maggiore' },
+        { id: 'm9',      symbol: 'm9',     name: 'Minore 9 (m9)',              family: 'extended',  intervals: ['1', 'b3', '5', 'b7', '9'],   structure: 'Accordo minore 7 esteso alla 9ª maggiore' },
+        { id: '11',      symbol: '11',     name: 'Undicesima (11)',            family: 'extended',  intervals: ['1', '3', '5', 'b7', '9', '11'], structure: 'Accordo di dominante esteso all\'11ª giusta (spesso 3ª/5ª omesse)' },
+        { id: 'maj11',   symbol: 'maj11',  name: 'Maggiore 11 (maj11)',        family: 'extended',  intervals: ['1', '3', '5', '7', '9', '11'],  structure: 'Accordo maggiore esteso all\'11ª giusta' },
+        { id: 'm11',     symbol: 'm11',    name: 'Minore 11 (m11)',            family: 'extended',  intervals: ['1', 'b3', '5', 'b7', '9', '11'],structure: 'Accordo minore 7 esteso a 9ª e 11ª giusta' },
+        { id: '13',      symbol: '13',     name: 'Tredicesima (13)',           family: 'extended',  intervals: ['1', '3', '5', 'b7', '9', '13'], structure: 'Accordo di dominante esteso alla 13ª maggiore' },
+        { id: 'maj13',   symbol: 'maj13',  name: 'Maggiore 13 (maj13)',        family: 'extended',  intervals: ['1', '3', '5', '7', '9', '13'],  structure: 'Accordo maggiore 7 esteso alla 13ª maggiore' },
+        { id: 'm13',     symbol: 'm13',    name: 'Minore 13 (m13)',            family: 'extended',  intervals: ['1', 'b3', '5', 'b7', '9', '13'],structure: 'Accordo minore 7 esteso alla 13ª maggiore' },
+
+        // Alterati
+        { id: '7b5',     symbol: '7b5',    name: 'Dominante 7b5',              family: 'altered',   intervals: ['1', '3', 'b5', 'b7'],        structure: 'Accordo di dominante con 5ª diminuita' },
+        { id: '7b9',     symbol: '7b9',    name: 'Dominante 7b9',              family: 'altered',   intervals: ['1', '3', '5', 'b7', 'b9'],   structure: 'Accordo di dominante con 9ª minore alterata' },
+        { id: '7s9',     symbol: '7#9',    name: 'Dominante 7#9',              family: 'altered',   intervals: ['1', '3', '5', 'b7', '#9'],   structure: 'Accordo di dominante con 9ª aumentata (Hendrix chord)' },
+        { id: '7s11',    symbol: '7#11',   name: 'Dominante 7#11 (Lidio Dom.)',family: 'altered',   intervals: ['1', '3', '5', 'b7', '#11'],  structure: 'Accordo di dominante con 11ª aumentata (scala Lidia dominante)' },
+        { id: '7b13',    symbol: '7b13',   name: 'Dominante 7b13',              family: 'altered',   intervals: ['1', '3', '5', 'b7', 'b13'],  structure: 'Accordo di dominante con 13ª minore alterata' },
+        { id: '7alt',    symbol: '7alt',   name: 'Dominante Alterato (7b9#5)', family: 'altered',   intervals: ['1', '3', '#5', 'b7', 'b9'],  structure: 'Accordo di dominante alterato con 5ª aumentata e 9ª minore' }
+      ];
+
+      // Restituisce il nome della fondamentale in base alla modalità (auto, sharp, flat) e notazione (it, en)
+      function getRootName(pc, accidentalMode = 'auto', notationMode = 'it') {
+        pc = ((pc % 12) + 12) % 12;
+        let enName;
+        if (accidentalMode === 'sharp') {
+          enName = CHROMATIC_SHARP_EN[pc];
+        } else if (accidentalMode === 'flat') {
+          enName = CHROMATIC_FLAT_EN[pc];
+        } else {
+          // Auto: preferisce le tonalità chitarristiche più idiomatiche (C, C#, D, Eb, E, F, F#, G, Ab, A, Bb, B)
+          const autoMap = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+          enName = autoMap[pc];
+        }
+        return formatNoteName(enName, notationMode);
+      }
+
+      // Calcola lo spelling teorico esatto di una nota (prima in EN per precisione diatonica, poi formattato)
+      function spellIntervalNoteEn(enRootName, intervalCode) {
+        const def = INTERVAL_DEFS[intervalCode];
+        if (!def) return '?';
+
+        const rootLetter = enRootName.charAt(0).toUpperCase();
+        const rootLetterIdx = LETTERS_EN.indexOf(rootLetter);
+        if (rootLetterIdx === -1) return '?';
+
+        let rootPc = LETTER_BASE_PC[rootLetter];
+        for (let i = 1; i < enRootName.length; i++) {
+          if (enRootName[i] === '#') rootPc += 1;
+          if (enRootName[i] === 'b') rootPc -= 1;
+        }
+        rootPc = ((rootPc % 12) + 12) % 12;
+
+        const targetLetterIdx = (rootLetterIdx + def.step) % 7;
+        const targetLetter = LETTERS_EN[targetLetterIdx];
+        const targetNaturalPc = LETTER_BASE_PC[targetLetter];
+        const targetPc = (rootPc + def.semitones) % 12;
+
+        let diff = (targetPc - targetNaturalPc + 12) % 12;
+        if (diff > 6) diff -= 12;
+
+        if (diff === 0) return targetLetter;
+        if (diff === 1) return targetLetter + '#';
+        if (diff === -1) return targetLetter + 'b';
+        if (diff === -2 && intervalCode === 'bb7') return targetLetter + 'bb';
+        if (diff === 2) return CHROMATIC_SHARP_EN[targetPc];
+        if (diff === -2) return CHROMATIC_FLAT_EN[targetPc];
+
+        return CHROMATIC_SHARP_EN[targetPc];
+      }
+
+      function spellIntervalNote(pcOrEnRoot, intervalCode, accidentalMode = 'auto', notationMode = 'it') {
+        const enRoot = typeof pcOrEnRoot === 'number'
+          ? getRootName(pcOrEnRoot, accidentalMode, 'en')
+          : pcOrEnRoot;
+        const spelledEn = spellIntervalNoteEn(enRoot, intervalCode);
+        return formatNoteName(spelledEn, notationMode);
+      }
+
+      // Costruisce la struttura teorica completa di un accordo
+      function buildChordTheory(rootPc, typeId, bassPc = null, accidentalMode = 'auto', notationMode = 'it', customIntervals = null, customLabel = null) {
+        const typeObj = CHORD_TYPES.find(t => t.id === typeId) || CHORD_TYPES[0];
+        const enRootName = getRootName(rootPc, accidentalMode, 'en');
+        const rootName = formatNoteName(enRootName, notationMode);
+        const intervals = customIntervals || typeObj.intervals;
+
+        const tones = intervals.map(iv => {
+          const def = INTERVAL_DEFS[iv];
+          const pc = (rootPc + def.semitones) % 12;
+          const noteNameEn = spellIntervalNoteEn(enRootName, iv);
+          const noteName = formatNoteName(noteNameEn, notationMode);
+          return {
+            interval: iv,
+            note: noteName,
+            noteEn: noteNameEn,
+            pc: pc,
+            semitones: def.semitones,
+            degree: def.degree,
+            intervalName: def.name,
+            role: def.role
+          };
+        });
+
+        const hasBass = bassPc !== null && bassPc !== undefined && ((bassPc % 12 + 12) % 12) !== rootPc;
+        const normalizedBassPc = hasBass ? ((bassPc % 12) + 12) % 12 : rootPc;
+        const bassName = hasBass ? getRootName(normalizedBassPc, accidentalMode, notationMode) : null;
+        const bassNameEn = hasBass ? getRootName(normalizedBassPc, accidentalMode, 'en') : null;
+
+        // Analisi dell'inversione / slash chord
+        let inversionInfo = {
+          isSlash: hasBass,
+          isInversion: false,
+          label: 'Stato fondamentale',
+          explanation: `La nota più grave è la fondamentale (${rootName}), quindi l'accordo si trova in stato fondamentale.`
+        };
+
+        if (hasBass) {
+          const matchedTone = tones.find(t => t.pc === normalizedBassPc);
+          if (matchedTone) {
+            inversionInfo.isInversion = true;
+            if (matchedTone.interval === '3' || matchedTone.interval === 'b3') {
+              inversionInfo.label = '1° Rivolto (Terza al basso)';
+              inversionInfo.explanation = `La nota al basso (${bassName}) corrisponde alla ${matchedTone.intervalName.toLowerCase()} (${matchedTone.interval}) dell'accordo. Si tratta quindi del primo rivolto proprio di ${rootName}${typeObj.symbol}, che conferisce una sonorità più melodica e fluida al collegamento dei bassi.`;
+            } else if (matchedTone.interval === '5' || matchedTone.interval === 'b5' || matchedTone.interval === '#5') {
+              inversionInfo.label = '2° Rivolto (Quinta al basso)';
+              inversionInfo.explanation = `La nota al basso (${bassName}) corrisponde alla ${matchedTone.intervalName.toLowerCase()} (${matchedTone.interval}) dell'accordo. Si tratta del secondo rivolto proprio, molto usato come accordo di passaggio o pedale di dominante.`;
+            } else if (matchedTone.interval === '7' || matchedTone.interval === 'b7' || matchedTone.interval === 'bb7') {
+              inversionInfo.label = '3° Rivolto (Settima al basso)';
+              inversionInfo.explanation = `La nota al basso (${bassName}) corrisponde alla ${matchedTone.intervalName.toLowerCase()} (${matchedTone.interval}). Si tratta del terzo rivolto proprio, che crea una forte spinta risolutiva discendente verso l'accordo successivo.`;
+            } else {
+              inversionInfo.label = `Rivolto con estensione al basso (${matchedTone.interval})`;
+              inversionInfo.explanation = `La nota al basso (${bassName}) è un'estensione costitutiva dell'accordo (${matchedTone.intervalName}).`;
+            }
+          } else {
+            const bassSemitones = (normalizedBassPc - rootPc + 12) % 12;
+            inversionInfo.isInversion = false;
+            inversionInfo.label = 'Slash Chord (Basso aggiunto / Non-inversione)';
+            inversionInfo.explanation = `La nota al basso (${bassName}, a ${bassSemitones} semitoni dalla fondamentale) NON appartiene alla struttura base di ${rootName}${typeObj.symbol}. Non si tratta quindi di un rivolto convenzionale, ma di un accordo policordo/ibrido o di un basso pedale che arricchisce l'armonia superiore.`;
+          }
+        }
+
+        const baseSymbol = customLabel ? customLabel.symbol : `${rootName}${typeObj.symbol}`;
+        const baseSymbolEn = customLabel ? customLabel.symbolEn : `${enRootName}${typeObj.symbol}`;
+        const fullSymbol = hasBass ? `${baseSymbol}/${bassName}` : baseSymbol;
+        const fullSymbolEn = hasBass ? `${baseSymbolEn}/${bassNameEn}` : baseSymbolEn;
+
+        const fullName = customLabel
+          ? (hasBass ? `${customLabel.name} con basso ${bassName}` : customLabel.name)
+          : (hasBass ? `${rootName} ${typeObj.name} / ${bassName}` : `${rootName} ${typeObj.name}`);
+
+        return {
+          rootPc,
+          rootName,
+          enRootName,
+          notationMode,
+          accidentalMode,
+          typeId: typeObj.id,
+          typeName: customLabel ? customLabel.name : typeObj.name,
+          family: typeObj.family,
+          symbol: fullSymbol,
+          symbolEn: fullSymbolEn,
+          baseSymbol,
+          fullName,
+          bassPc: hasBass ? normalizedBassPc : null,
+          bassName,
+          intervals,
+          tones,
+          structure: customLabel ? customLabel.structure : typeObj.structure,
+          inversionInfo
+        };
+      }
+
+      /**
+       * Genera dinamicamente la spiegazione teorico-musicale (Semplice + Avanzata + Confronto)
+       * calcolata esclusivamente dai dati effettivi dell'accordo e del voicing selezionato.
+       */
+      function generateDynamicExplanation(chordTheory, activeVoicing = null) {
+        const { rootName, tones, structure, inversionInfo, fullName, symbol, symbolEn, typeId, intervals, notationMode, accidentalMode } = chordTheory;
+        const noteListStr = tones.map(t => t.note).join(' – ');
+        const formulaStr = intervals.join(' – ');
+        const altSymHint = symbol !== symbolEn ? ` <span class="text-slate-500 font-mono text-xs">[Int: ${symbolEn}]</span>` : '';
+
+        // 1. Spiegazione Semplice (Principianti)
+        const intervalDescriptions = tones.slice(1).map(t => `${t.note} (${t.intervalName.toLowerCase()})`).join(', ');
+        let simpleText = `L'accordo <strong>${fullName} (${symbol})</strong>${altSymHint} si costruisce partendo dalla nota fondamentale <strong>${rootName}</strong>, aggiungendo ${intervalDescriptions}. `;
+
+        if (intervals.includes('3')) {
+          simpleText += `La presenza della terza maggiore (${tones.find(t => t.interval === '3').note}) conferisce all'accordo un carattere aperto, stabile e luminoso. `;
+        } else if (intervals.includes('b3')) {
+          simpleText += `La presenza della terza minore (${tones.find(t => t.interval === 'b3').note}) dona all'accordo un timbro introspettivo, malinconico o tensivo. `;
+        } else if (intervals.includes('2') || intervals.includes('4')) {
+          simpleText += `L'assenza della terza (sostituita da un intervallo sospeso) crea una sonorità neutra e sospesa che tende a risolvere verso un accordo maggiore o minore. `;
+        }
+
+        if (inversionInfo.isSlash) {
+          simpleText += `<br><br><strong>Nota al basso (${chordTheory.bassName}):</strong> ${inversionInfo.explanation}`;
+        }
+
+        // 2. Spiegazione Tecnica (Avanzata)
+        const stepDistances = [];
+        for (let i = 1; i < tones.length; i++) {
+          const diff = tones[i].semitones - tones[i - 1].semitones;
+          stepDistances.push(`${tones[i - 1].note} → ${tones[i].note} (${diff} st)`);
+        }
+        const rootDistances = tones.slice(1).map(t => `${rootName} → ${t.note} = ${t.semitones} semitoni (${t.interval})`).join('; ');
+
+        let advancedText = `<strong>Struttura intervallare:</strong> ${structure}. La formula <code>${formulaStr}</code> genera le classi di altezza <strong>${noteListStr}</strong>. `;
+        advancedText += `Distanze dalla fondamentale: ${rootDistances}. Sovrapposizione intervallare consecutiva: ${stepDistances.join(', ')}. `;
+
+        if (typeId === '7' || typeId.startsWith('7') || typeId === '9' || typeId === '13') {
+          const tritoneNotes = tones.filter(t => t.interval === '3' || t.interval === 'b7');
+          if (tritoneNotes.length === 2) {
+            const targetRoot = getRootName((chordTheory.rootPc + 5) % 12, accidentalMode, notationMode);
+            advancedText += `Contiene il tritono armonico tra <strong>${tritoneNotes[0].note} (3)</strong> e <strong>${tritoneNotes[1].note} (b7)</strong> (6 semitoni), che genera tensione di dominante con risoluzione naturale verso la tonica a una quinta giusta sotto (${targetRoot}). `;
+          }
+        } else if (typeId === 'maj7' || typeId === 'maj9' || typeId === '6_9') {
+          advancedText += `Tipicamente impiegato con funzione di Tonica (I grado) o Sottodominante (IV grado) nel modo maggiore, grazie all'assenza del tritono tra 3ª e 7ª. `;
+        } else if (typeId === 'm7' || typeId === 'm9' || typeId === 'm11') {
+          advancedText += `Svolge prevalentemente funzione di Sopratonica (II grado nella cadenza II–V–I), Mediante (III) o Sopradominante (VI) nel sistema tonale. `;
+        } else if (typeId === 'm7b5') {
+          advancedText += `Accordo di VII grado della scala maggiore e II grado della scala minore naturale/armonica; il tritono tra fondamentale e b5 richiede risoluzione verso la dominante. `;
+        }
+
+        // 3. Analisi specifica della diteggiatura selezionata
+        let voicingAnalysis = '';
+        if (activeVoicing) {
+          voicingAnalysis = `Nella diteggiatura selezionata (<code>${activeVoicing.fretPattern}</code>), la nota più grave effettivamente suonata è <strong>${activeVoicing.lowestNote}</strong> (${activeVoicing.lowestInterval}). `;
+
+          if (activeVoicing.omittedIntervals.length > 0) {
+            voicingAnalysis += `<span class="text-amber-700 font-medium">Nota teorica omessa:</span> l'intervallo <strong>${activeVoicing.omittedIntervals.join(', ')}</strong> non è presente in questa posizione (pratica standard sulla chitarra per privilegiare fondamentale, terza, settima ed estensioni). `;
+          } else {
+            voicingAnalysis += `Tutte le note previste dalla formula teorica sono presenti nella diteggiatura. `;
+          }
+
+          if (activeVoicing.doubledIntervals.length > 0) {
+            voicingAnalysis += `Gradi raddoppiati all'ottava per pienezza acustica: <strong>${activeVoicing.doubledIntervals.join(', ')}</strong>.`;
+          }
+        }
+
+        // 4. Confronto con accordi simili
+        let comparisonText = '';
+        if (intervals.includes('3') && !intervals.includes('b7') && !intervals.includes('7')) {
+          const minTone = spellIntervalNote(chordTheory.enRootName, 'b3', accidentalMode, notationMode);
+          comparisonText = `<strong>Confronto con ${rootName} Minore (${rootName}m):</strong> sostituendo la terza maggiore <strong>${tones.find(t=>t.interval==='3').note}</strong> con la terza minore <strong>${minTone}</strong> (abbassata di 1 semitono, formula <code>1 – b3 – 5</code>), l'accordo cambia modo da maggiore a minore.`;
+        } else if (intervals.includes('b3')) {
+          const majTone = spellIntervalNote(chordTheory.enRootName, '3', accidentalMode, notationMode);
+          comparisonText = `<strong>Confronto con ${rootName} Maggiore (${rootName}):</strong> innalzando la terza minore <strong>${tones.find(t=>t.interval==='b3').note}</strong> di 1 semitono a <strong>${majTone}</strong> (<code>1 – 3 – 5</code>), si ottiene la corrispondente qualità maggiore.`;
+        } else if (intervals.includes('2') || intervals.includes('4')) {
+          const maj3 = spellIntervalNote(chordTheory.enRootName, '3', accidentalMode, notationMode);
+          const min3 = spellIntervalNote(chordTheory.enRootName, 'b3', accidentalMode, notationMode);
+          comparisonText = `<strong>Risoluzione naturale:</strong> la nota sospesa tende a risolvere sulla terza maggiore <strong>${maj3}</strong> (per ${rootName} Maggiore) oppure sulla terza minore <strong>${min3}</strong> (per ${rootName} Minore).`;
+        } else {
+          comparisonText = `<strong>Relazione armonica:</strong> condivide il nucleo armonico con gli accordi della famiglia ${rootName}, differenziandosi per le estensioni/alterazioni <code>${formulaStr}</code>.`;
+        }
+
+        return {
+          simpleText,
+          advancedText,
+          voicingAnalysis,
+          comparisonText
+        };
+      }
+
+      function getSimilarChords(rootPc, typeId) {
+        const map = {
+          'maj': ['maj7', '6', 'add9', 'sus2', 'sus4', 'min'],
+          'min': ['m7', 'm6', 'madd9', 'sus2', 'sus4', 'maj'],
+          '7': ['9', '13', '7sus4', 'maj7', 'm7', '7b9'],
+          'maj7': ['maj9', '6', '6_9', 'maj', '7'],
+          'm7': ['m9', 'm11', 'm6', 'm7b5', 'min'],
+          'm7b5': ['dim7', 'dim', 'm7', 'm6'],
+          'dim': ['dim7', 'm7b5', 'min'],
+          'dim7': ['dim', 'm7b5', '7b9'],
+          'aug': ['aug7', 'maj7s5', 'maj'],
+          'sus2': ['sus4', 'add9', 'maj', 'min', '7sus2'],
+          'sus4': ['sus2', '7sus4', 'maj', 'min'],
+          '9': ['7', '13', 'maj9', 'm9', 'add9'],
+          'maj9': ['maj7', '6_9', 'add9', '9'],
+          'm9': ['m7', 'm11', 'madd9', '9']
+        };
+        const relatedIds = map[typeId] || ['maj', 'min', '7', 'maj7', 'm7'];
+        return relatedIds.filter(id => id !== typeId).slice(0, 5);
+      }
+
+      return {
+        CHROMATIC_SHARP_EN,
+        CHROMATIC_FLAT_EN,
+        DUAL_LABELS_EN,
+        CHROMATIC_SHARP_IT,
+        CHROMATIC_FLAT_IT,
+        DUAL_LABELS_IT,
+        STANDARD_TUNING_MIDI,
+        getStringNames,
+        formatNoteName,
+        INTERVAL_DEFS,
+        CHORD_TYPES,
+        getRootName,
+        spellIntervalNote,
+        buildChordTheory,
+        generateDynamicExplanation,
+        getSimilarChords
+      };
+    })();
+
+    /**
+     * ============================================================================
+     * MODULO 2: GUITAR VOICING ENGINE (Database + Generatore/Validatore Tastiera)
+     * Ogni voicing è verificato nota per nota: frets = [6ª Mi, 5ª La, 4ª Re, 3ª Sol, 2ª Si, 1ª mi].
+     * ============================================================================
+     */
+    const VoicingEngine = (() => {
+      const { STANDARD_TUNING_MIDI, getStringNames, getRootName } = MusicTheoryEngine;
+
+      /**
+       * Database verificato di posizioni aperte idiomatiche per chitarra acustica.
+       * -1 = X (corda non suonata), 0 = O (corda a vuoto), 1..15 = numero del tasto.
+       */
+      const CURATED_OPEN_VOICINGS = [
+        // DO (C - pc 0)
+        { rootPc: 0, typeId: 'maj',  frets: [-1, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 0, typeId: 'maj7', frets: [-1, 3, 2, 0, 0, 0], fingers: [0, 3, 2, 0, 0, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 0, typeId: '7',    frets: [-1, 3, 2, 3, 1, 0], fingers: [0, 3, 2, 4, 1, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 0, typeId: 'add9', frets: [-1, 3, 2, 0, 3, 0], fingers: [0, 2, 1, 0, 3, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 0, typeId: 'sus2', frets: [-1, 3, 0, 0, 1, 0], fingers: [0, 3, 0, 0, 1, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 0, typeId: 'sus4', frets: [-1, 3, 3, 0, 1, 1], fingers: [0, 3, 4, 0, 1, 1], barre: { fret: 1, fromString: 2, toString: 1, finger: 1 }, category: 'Posizione aperta', difficulty: 'Intermedio' },
+        { rootPc: 0, typeId: '6',    frets: [-1, 3, 2, 2, 1, 0], fingers: [0, 4, 2, 3, 1, 0], category: 'Posizione aperta', difficulty: 'Intermedio' },
+        { rootPc: 0, typeId: '6_9',  frets: [-1, 3, 2, 2, 3, 3], fingers: [0, 2, 1, 1, 3, 4], category: 'Posizione alternativa', difficulty: 'Intermedio' },
+        { rootPc: 0, typeId: '9',    frets: [-1, 3, 2, 3, 3, 3], fingers: [0, 2, 1, 3, 3, 3], barre: { fret: 3, fromString: 3, toString: 1, finger: 3 }, category: 'Posizione mobile', difficulty: 'Intermedio' },
+        { rootPc: 0, typeId: 'maj9', frets: [-1, 3, 0, 0, 0, 0], fingers: [0, 3, 0, 0, 0, 0], category: 'Posizione semplificata', difficulty: 'Principiante' },
+
+        // RE (D - pc 2)
+        // Re Maggiore: X - X - 0(Re) - 2(La) - 3(Re) - 2(Fa#)
+        { rootPc: 2, typeId: 'maj',  frets: [-1, -1, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], category: 'Posizione aperta', difficulty: 'Principiante' },
+        // Re Minore (Rem / Dm): X - X - 0(Re) - 2(La, dito 2) - 3(Re, dito 3) - 1(Fa, dito 1)
+        { rootPc: 2, typeId: 'min',  frets: [-1, -1, 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 2, typeId: '7',    frets: [-1, -1, 0, 2, 1, 2], fingers: [0, 0, 0, 2, 1, 3], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 2, typeId: 'maj7', frets: [-1, -1, 0, 2, 2, 2], fingers: [0, 0, 0, 1, 1, 1], barre: { fret: 2, fromString: 3, toString: 1, finger: 1 }, category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 2, typeId: 'm7',   frets: [-1, -1, 0, 2, 1, 1], fingers: [0, 0, 0, 2, 1, 1], barre: { fret: 1, fromString: 2, toString: 1, finger: 1 }, category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 2, typeId: 'sus2', frets: [-1, -1, 0, 2, 3, 0], fingers: [0, 0, 0, 1, 3, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 2, typeId: 'sus4', frets: [-1, -1, 0, 2, 3, 3], fingers: [0, 0, 0, 1, 2, 3], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 2, typeId: 'add9', frets: [-1, -1, 0, 2, 3, 0], fingers: [0, 0, 0, 1, 3, 0], category: 'Posizione semplificata', difficulty: 'Principiante' },
+        { rootPc: 2, typeId: '6',    frets: [-1, -1, 0, 2, 0, 2], fingers: [0, 0, 0, 1, 0, 2], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 2, typeId: 'm6',   frets: [-1, -1, 0, 2, 0, 1], fingers: [0, 0, 0, 2, 0, 1], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 2, typeId: 'm7b5', frets: [-1, -1, 0, 1, 1, 1], fingers: [0, 0, 0, 1, 1, 1], barre: { fret: 1, fromString: 3, toString: 1, finger: 1 }, category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 2, typeId: 'dim7', frets: [-1, -1, 0, 1, 0, 1], fingers: [0, 0, 0, 1, 0, 2], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 2, typeId: '9',    frets: [-1, -1, 0, 2, 1, 0], fingers: [0, 0, 0, 2, 1, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 2, typeId: 'm9',   frets: [-1, -1, 0, 2, 1, 0], fingers: [0, 0, 0, 2, 1, 0], category: 'Posizione semplificata', difficulty: 'Principiante' },
+
+        // MI (E - pc 4)
+        { rootPc: 4, typeId: 'maj',  frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 4, typeId: 'min',  frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 4, typeId: '7',    frets: [0, 2, 0, 1, 0, 0], fingers: [0, 2, 0, 1, 0, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 4, typeId: 'maj7', frets: [0, 2, 1, 1, 0, 0], fingers: [0, 3, 1, 2, 0, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 4, typeId: 'm7',   frets: [0, 2, 0, 0, 0, 0], fingers: [0, 2, 0, 0, 0, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 4, typeId: 'sus4', frets: [0, 2, 2, 2, 0, 0], fingers: [0, 1, 2, 3, 0, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 4, typeId: '7sus4',frets: [0, 2, 0, 2, 0, 0], fingers: [0, 1, 0, 2, 0, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 4, typeId: 'add9', frets: [0, 2, 4, 1, 0, 0], fingers: [0, 2, 4, 1, 0, 0], category: 'Posizione aperta', difficulty: 'Intermedio' },
+        { rootPc: 4, typeId: 'madd9',frets: [0, 2, 4, 0, 0, 0], fingers: [0, 1, 3, 0, 0, 0], category: 'Posizione aperta', difficulty: 'Intermedio' },
+        { rootPc: 4, typeId: '6',    frets: [0, 2, 2, 1, 2, 0], fingers: [0, 2, 3, 1, 4, 0], category: 'Posizione aperta', difficulty: 'Intermedio' },
+        { rootPc: 4, typeId: 'm6',   frets: [0, 2, 2, 0, 2, 0], fingers: [0, 1, 2, 0, 3, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 4, typeId: '9',    frets: [0, 2, 0, 1, 0, 2], fingers: [0, 2, 0, 1, 0, 3], category: 'Posizione aperta', difficulty: 'Intermedio' },
+        { rootPc: 4, typeId: '7s9',  frets: [0, 2, 0, 1, 3, 3], fingers: [0, 2, 0, 1, 3, 4], category: 'Posizione aperta', difficulty: 'Intermedio' },
+
+        // FA (F - pc 5)
+        { rootPc: 5, typeId: 'maj7', frets: [-1, -1, 3, 2, 1, 0], fingers: [0, 0, 3, 2, 1, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 5, typeId: 'maj',  frets: [-1, -1, 3, 2, 1, 1], fingers: [0, 0, 3, 2, 1, 1], barre: { fret: 1, fromString: 2, toString: 1, finger: 1 }, category: 'Posizione semplificata', difficulty: 'Principiante' },
+        { rootPc: 5, typeId: '6',    frets: [-1, -1, 3, 2, 3, 1], fingers: [0, 0, 3, 2, 4, 1], category: 'Posizione alternativa', difficulty: 'Intermedio' },
+
+        // SOL (G - pc 7)
+        { rootPc: 7, typeId: 'maj',  frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 7, typeId: 'maj',  frets: [3, 2, 0, 0, 3, 3], fingers: [2, 1, 0, 0, 3, 4], category: 'Posizione alternativa', difficulty: 'Principiante' },
+        { rootPc: 7, typeId: '7',    frets: [3, 2, 0, 0, 0, 1], fingers: [3, 2, 0, 0, 0, 1], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 7, typeId: 'maj7', frets: [3, 2, 0, 0, 0, 2], fingers: [3, 2, 0, 0, 0, 1], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 7, typeId: '6',    frets: [3, 2, 0, 0, 0, 0], fingers: [2, 1, 0, 0, 0, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 7, typeId: 'add9', frets: [3, 0, 0, 0, 0, 3], fingers: [2, 0, 0, 0, 0, 3], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 7, typeId: 'sus4', frets: [3, 3, 0, 0, 1, 3], fingers: [2, 3, 0, 0, 1, 4], category: 'Posizione aperta', difficulty: 'Intermedio' },
+        { rootPc: 7, typeId: 'sus2', frets: [3, 0, 0, 0, 3, 3], fingers: [1, 0, 0, 0, 2, 3], category: 'Posizione aperta', difficulty: 'Principiante' },
+
+        // LA (A - pc 9)
+        { rootPc: 9, typeId: 'maj',  frets: [-1, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 9, typeId: 'min',  frets: [-1, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 9, typeId: '7',    frets: [-1, 0, 2, 0, 2, 0], fingers: [0, 0, 2, 0, 3, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 9, typeId: 'maj7', frets: [-1, 0, 2, 1, 2, 0], fingers: [0, 0, 2, 1, 3, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 9, typeId: 'm7',   frets: [-1, 0, 2, 0, 1, 0], fingers: [0, 0, 2, 0, 1, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 9, typeId: 'mMaj7',frets: [-1, 0, 2, 1, 1, 0], fingers: [0, 0, 3, 1, 2, 0], category: 'Posizione aperta', difficulty: 'Intermedio' },
+        { rootPc: 9, typeId: 'sus2', frets: [-1, 0, 2, 2, 0, 0], fingers: [0, 0, 1, 2, 0, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 9, typeId: 'sus4', frets: [-1, 0, 2, 2, 3, 0], fingers: [0, 0, 1, 2, 3, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 9, typeId: '7sus4',frets: [-1, 0, 2, 0, 3, 0], fingers: [0, 0, 1, 0, 2, 0], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 9, typeId: '6',    frets: [-1, 0, 2, 2, 2, 2], fingers: [0, 0, 1, 1, 1, 1], barre: { fret: 2, fromString: 4, toString: 1, finger: 1 }, category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 9, typeId: 'm6',   frets: [-1, 0, 2, 2, 1, 2], fingers: [0, 0, 2, 3, 1, 4], category: 'Posizione aperta', difficulty: 'Intermedio' },
+        { rootPc: 9, typeId: 'add9', frets: [-1, 0, 2, 4, 2, 0], fingers: [0, 0, 1, 3, 2, 0], category: 'Posizione aperta', difficulty: 'Intermedio' },
+        { rootPc: 9, typeId: 'madd9',frets: [-1, 0, 2, 4, 1, 0], fingers: [0, 0, 2, 4, 1, 0], category: 'Posizione aperta', difficulty: 'Intermedio' },
+        { rootPc: 9, typeId: '9',    frets: [-1, 0, 2, 4, 2, 3], fingers: [0, 0, 1, 3, 1, 2], category: 'Posizione avanzata', difficulty: 'Avanzato' },
+
+        // SI (B - pc 11)
+        { rootPc: 11, typeId: '7',    frets: [-1, 2, 1, 2, 0, 2], fingers: [0, 2, 1, 3, 0, 4], category: 'Posizione aperta', difficulty: 'Principiante' },
+        { rootPc: 11, typeId: 'sus4', frets: [-1, 2, 4, 4, 0, 0], fingers: [0, 1, 3, 4, 0, 0], category: 'Posizione aperta', difficulty: 'Intermedio' },
+        { rootPc: 11, typeId: 'add9', frets: [-1, 2, 4, 4, 2, 0], fingers: [0, 1, 3, 4, 1, 0], category: 'Posizione alternativa', difficulty: 'Intermedio' }
+      ];
+
+      /**
+       * Template mobili (Barre & CAGED) trasponibili su tutte le 12 tonalità.
+       * Per Rem (D minor, rootPc = 2):
+       * - A-minor shape su 5ª corda -> shift = (2 - 9 + 12) % 12 = 5 -> [-1, 5, 7, 7, 6, 5] (5° tasto!)
+       * - E-minor shape su 6ª corda -> shift = (2 - 4 + 12) % 12 = 10 -> [10, 12, 12, 10, 10, 10] (10° tasto!)
+       */
+      const MOVABLE_TEMPLATES = [
+        // Forme con fondamentale su 6ª corda (E-shape)
+        { typeId: 'maj',    rootStr: 0, offsets: [0, 2, 2, 1, 0, 0], fingers: [1, 3, 4, 2, 1, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: 'min',    rootStr: 0, offsets: [0, 2, 2, 0, 0, 0], fingers: [1, 3, 4, 1, 1, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: '7',      rootStr: 0, offsets: [0, 2, 0, 1, 0, 0], fingers: [1, 3, 1, 2, 1, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: 'maj7',   rootStr: 0, offsets: [0, -1, 1, 1, 0, -1], fingers: [1, 0, 3, 4, 2, 0], customRel: [0, null, 1, 1, 0, null], hasBarre: false, category: 'Posizione mobile', difficulty: 'Intermedio' },
+        { typeId: 'm7',     rootStr: 0, offsets: [0, 2, 0, 0, 0, 0], fingers: [1, 3, 1, 1, 1, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: 'm7b5',   rootStr: 0, offsets: [0, -1, 0, 0, -1, -1], fingers: [1, 0, 2, 3, 0, 0], customRel: [0, null, 0, 0, null, null], hasBarre: false, category: 'Posizione mobile', difficulty: 'Intermedio' },
+        { typeId: 'dim7',   rootStr: 0, offsets: [0, -1, -1, 0, -1, -1], fingers: [2, 0, 1, 3, 0, 0], customRel: [0, null, -1, 0, -1, null], category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: 'sus4',   rootStr: 0, offsets: [0, 2, 2, 2, 0, 0], fingers: [1, 2, 3, 4, 1, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: '7sus4',  rootStr: 0, offsets: [0, 2, 0, 2, 0, 0], fingers: [1, 3, 1, 4, 1, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: '6',      rootStr: 0, offsets: [0, -1, -1, 1, 2, -1], fingers: [1, 0, 0, 2, 4, 0], customRel: [0, null, -1, 1, 2, null], category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: 'm6',     rootStr: 0, offsets: [0, -1, -1, 0, 2, -1], fingers: [2, 0, 0, 1, 4, 0], customRel: [0, null, -1, 0, 2, null], category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: '9',      rootStr: 0, offsets: [0, 2, 0, 1, 0, 2], fingers: [1, 3, 1, 2, 1, 4], hasBarre: true, category: 'Posizione avanzata', difficulty: 'Avanzato' },
+        { typeId: '13',     rootStr: 0, offsets: [0, -1, 0, 1, 2, -1], fingers: [1, 0, 1, 2, 3, 0], customRel: [0, null, 0, 1, 2, null], hasBarre: false, category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: '7b5',    rootStr: 0, offsets: [0, -1, 0, 1, -1, -1], fingers: [2, 0, 3, 4, 0, 0], customRel: [0, null, 0, 1, -1, null], category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: '7s5',    rootStr: 0, offsets: [0, -1, 0, 1, 1, -1], fingers: [1, 0, 2, 3, 4, 0], customRel: [0, null, 0, 1, 1, null], hasBarre: false, category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: 'aug7',   rootStr: 0, offsets: [0, -1, 0, 1, 1, -1], fingers: [1, 0, 2, 3, 4, 0], customRel: [0, null, 0, 1, 1, null], hasBarre: false, category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: 'aug',    rootStr: 0, offsets: [0, 3, 2, 1, 1, -1], fingers: [1, 4, 3, 2, 2, 0], customRel: [0, 3, 2, 1, 1, null], hasBarre: false, category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: '7b13',   rootStr: 0, offsets: [0, -1, 0, 1, 1, -1], fingers: [1, 0, 2, 3, 4, 0], customRel: [0, null, 0, 1, 1, null], hasBarre: false, category: 'Posizione mobile', difficulty: 'Avanzato' },
+
+        // Forme con fondamentale su 5ª corda (A-shape & C-shape)
+        { typeId: 'maj',    rootStr: 1, offsets: [-1, 0, 2, 2, 2, 0], fingers: [0, 1, 2, 3, 4, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: 'min',    rootStr: 1, offsets: [-1, 0, 2, 2, 1, 0], fingers: [0, 1, 3, 4, 2, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: '7',      rootStr: 1, offsets: [-1, 0, 2, 0, 2, 0], fingers: [0, 1, 3, 1, 4, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: 'maj7',   rootStr: 1, offsets: [-1, 0, 2, 1, 2, 0], fingers: [0, 1, 3, 2, 4, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: 'm7',     rootStr: 1, offsets: [-1, 0, 2, 0, 1, 0], fingers: [0, 1, 3, 1, 2, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: 'mMaj7',  rootStr: 1, offsets: [-1, 0, 2, 1, 1, 0], fingers: [0, 1, 4, 2, 3, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Avanzato' },
+        { typeId: 'sus2',   rootStr: 1, offsets: [-1, 0, 2, 2, 0, 0], fingers: [0, 1, 3, 4, 1, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: 'sus4',   rootStr: 1, offsets: [-1, 0, 2, 2, 3, 0], fingers: [0, 1, 2, 3, 4, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: '7sus2',  rootStr: 1, offsets: [-1, 0, 2, 0, 0, 0], fingers: [0, 1, 3, 1, 1, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: '7sus4',  rootStr: 1, offsets: [-1, 0, 2, 0, 3, 0], fingers: [0, 1, 3, 1, 4, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: '9',      rootStr: 1, offsets: [-1, 0, -1, 0, 0, -1], fingers: [0, 2, 1, 3, 4, 0], customRel: [null, 0, -1, 0, 0, null], category: 'Posizione mobile', difficulty: 'Intermedio' },
+        { typeId: 'maj9',   rootStr: 1, offsets: [-1, 0, -1, 1, 0, -1], fingers: [0, 2, 1, 4, 3, 0], customRel: [null, 0, -1, 1, 0, null], category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: 'm9',     rootStr: 1, offsets: [-1, 0, -2, 0, 0, -1], fingers: [0, 2, 1, 3, 4, 0], customRel: [null, 0, -2, 0, 0, null], category: 'Posizione mobile', difficulty: 'Intermedio' },
+        { typeId: '11',     rootStr: 1, offsets: [-1, 0, 0, 0, 0, 0], fingers: [0, 1, 1, 1, 1, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: 'm11',    rootStr: 1, offsets: [-1, 0, 0, 0, 1, 0], fingers: [0, 1, 1, 1, 2, 1], hasBarre: true, category: 'Posizione con barrè', difficulty: 'Intermedio' },
+        { typeId: 'maj11',  rootStr: 1, offsets: [-1, 0, 0, 1, 0, -1], fingers: [0, 1, 1, 2, 1, 0], customRel: [null, 0, 0, 1, 0, null], hasBarre: true, category: 'Posizione avanzata', difficulty: 'Avanzato' },
+        { typeId: '13',     rootStr: 1, offsets: [-1, 0, -1, 0, 2, 2], fingers: [0, 2, 1, 3, 4, 4], customRel: [null, 0, -1, 0, 2, 2], category: 'Posizione avanzata', difficulty: 'Avanzato' },
+        { typeId: 'maj13',  rootStr: 1, offsets: [-1, 0, -1, 1, 2, -1], fingers: [0, 2, 1, 3, 4, 0], customRel: [null, 0, -1, 1, 2, null], category: 'Posizione avanzata', difficulty: 'Avanzato' },
+        { typeId: 'm13',    rootStr: 1, offsets: [-1, 0, -2, 0, 2, -1], fingers: [0, 2, 1, 3, 4, 0], customRel: [null, 0, -2, 0, 2, null], category: 'Posizione avanzata', difficulty: 'Avanzato' },
+        { typeId: '7b9',    rootStr: 1, offsets: [-1, 0, -1, 0, -1, -1], fingers: [0, 2, 1, 3, 1, 0], customRel: [null, 0, -1, 0, -1, null], category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: '7s9',    rootStr: 1, offsets: [-1, 0, -1, 0, 1, -1], fingers: [0, 2, 1, 3, 4, 0], customRel: [null, 0, -1, 0, 1, null], category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: '7s11',   rootStr: 1, offsets: [-1, 0, 1, 0, 0, -1], fingers: [0, 1, 3, 1, 2, 0], customRel: [null, 0, 1, 0, 0, null], hasBarre: false, category: 'Posizione avanzata', difficulty: 'Avanzato' },
+        { typeId: '7alt',   rootStr: 1, offsets: [-1, 0, -1, 0, -1, 1], fingers: [0, 2, 1, 3, 1, 4], customRel: [null, 0, -1, 0, -1, 1], category: 'Posizione avanzata', difficulty: 'Avanzato' },
+        { typeId: 'm7b5',   rootStr: 1, offsets: [-1, 0, 1, 0, 1, -1], fingers: [0, 1, 3, 2, 4, 0], customRel: [null, 0, 1, 0, 1, null], hasBarre: false, category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: 'dim',    rootStr: 1, offsets: [-1, 0, 1, 2, 1, -1], fingers: [0, 1, 2, 4, 3, 0], customRel: [null, 0, 1, 2, 1, null], hasBarre: false, category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: 'dim7',   rootStr: 1, offsets: [-1, 0, 1, -1, 1, -1], fingers: [0, 2, 3, 1, 4, 0], customRel: [null, 0, 1, -1, 1, null], category: 'Posizione mobile', difficulty: 'Avanzato' },
+        { typeId: '6_9',    rootStr: 1, offsets: [-1, 0, -1, -1, 0, 0], fingers: [0, 2, 1, 1, 3, 4], customRel: [null, 0, -1, -1, 0, 0], category: 'Posizione mobile', difficulty: 'Intermedio' },
+        { typeId: 'add9',   rootStr: 1, offsets: [-1, 0, 2, 4, 2, 0], fingers: [0, 1, 2, 4, 3, 1], hasBarre: true, category: 'Posizione avanzata', difficulty: 'Avanzato' },
+        { typeId: 'madd9',  rootStr: 1, offsets: [-1, 0, 2, 4, 1, 0], fingers: [0, 1, 3, 4, 2, 1], hasBarre: true, category: 'Posizione avanzata', difficulty: 'Avanzato' },
+        { typeId: 'maj7s5', rootStr: 1, offsets: [-1, 0, 3, 1, 2, -1], fingers: [0, 1, 4, 2, 3, 0], customRel: [null, 0, 3, 1, 2, null], hasBarre: false, category: 'Posizione avanzata', difficulty: 'Avanzato' }
+      ];
+
+      /**
+       * Valida e arricchisce una diteggiatura con tutte le informazioni armoniche e fisiche.
+       * Controllo rigoroso: verifica che ogni corda non muta produca una pitch class valida
+       * appartenente all'accordo (o alla nota al basso dichiarata).
+       */
+      function analyzeVoicing(rawVoicing, chordTheory) {
+        const { frets, fingers, barre = null, category, difficulty } = rawVoicing;
+        const stringNames = getStringNames(chordTheory.notationMode);
+        const allowedPcs = new Set(chordTheory.tones.map(t => t.pc));
+        if (chordTheory.bassPc !== null) allowedPcs.add(chordTheory.bassPc);
+
+        const playedStrings = [];
+        const openStrings = [];
+        const mutedStrings = [];
+        const activeFrets = [];
+        let hasInvalidPitch = false;
+
+        let lowestMidi = Infinity;
+        let lowestNote = '';
+        let lowestInterval = '';
+
+        for (let s = 0; s < 6; s++) {
+          const fret = frets[s];
+          const stringNum = 6 - s; // 6 a 1
+          if (fret === -1) {
+            mutedStrings.push(stringNames[s]);
+            continue;
+          }
+          if (fret === 0) {
+            openStrings.push(stringNames[s]);
+          } else {
+            activeFrets.push(fret);
+          }
+
+          const midi = STANDARD_TUNING_MIDI[s] + fret;
+          const pc = midi % 12;
+
+          if (!allowedPcs.has(pc)) {
+            hasInvalidPitch = true;
+          }
+
+          let matchedTone = chordTheory.tones.find(t => t.pc === pc);
+          let noteName = matchedTone
+            ? matchedTone.note
+            : getRootName(pc, chordTheory.accidentalMode, chordTheory.notationMode);
+          let interval = matchedTone ? matchedTone.interval : (pc === chordTheory.bassPc ? 'Bass' : 'Extra');
+          let role = matchedTone ? matchedTone.role : (pc === chordTheory.bassPc ? 'bass' : 'ext');
+
+          if (midi < lowestMidi) {
+            lowestMidi = midi;
+            lowestNote = noteName;
+            lowestInterval = interval;
+          }
+
+          playedStrings.push({
+            stringIndex: s,
+            stringNumber: stringNum,
+            stringLabel: stringNames[s],
+            fret,
+            finger: fingers ? fingers[s] : 0,
+            midi,
+            pc,
+            note: noteName,
+            interval,
+            role
+          });
+        }
+
+        if (playedStrings.length > 0 && chordTheory.bassPc !== null) {
+          playedStrings[0].role = 'bass';
+          if (playedStrings[0].pc === chordTheory.bassPc) {
+            playedStrings[0].note = chordTheory.bassName;
+          }
+        }
+
+        const minFret = activeFrets.length > 0 ? Math.min(...activeFrets) : 1;
+        const maxFret = activeFrets.length > 0 ? Math.max(...activeFrets) : 1;
+        const baseFret = maxFret <= 4 ? 1 : minFret;
+        const span = activeFrets.length > 0 ? (maxFret - minFret) : 0;
+
+        const playedPcs = playedStrings.map(ps => ps.pc);
+        const omittedIntervals = chordTheory.tones
+          .filter(t => !playedPcs.includes(t.pc))
+          .map(t => `${t.interval} (${t.note})`);
+
+        const intervalCounts = {};
+        playedStrings.forEach(ps => {
+          intervalCounts[ps.interval] = (intervalCounts[ps.interval] || 0) + 1;
+        });
+        const doubledIntervals = Object.entries(intervalCounts)
+          .filter(([iv, count]) => count > 1 && iv !== 'Extra')
+          .map(([iv]) => iv);
+
+        const fretPattern = frets.map(f => f === -1 ? 'X' : f).join('-');
+        const fingerPattern = (fingers || [0,0,0,0,0,0]).map((fg, idx) => frets[idx] === -1 ? 'X' : (frets[idx] === 0 ? 'O' : fg)).join('-');
+
+        return {
+          frets,
+          fingers: fingers || [0,0,0,0,0,0],
+          barre,
+          category,
+          difficulty,
+          baseFret,
+          minFret,
+          maxFret,
+          span,
+          hasInvalidPitch,
+          playedStrings,
+          openStrings,
+          mutedStrings,
+          lowestNote,
+          lowestInterval,
+          omittedIntervals,
+          doubledIntervals,
+          fretPattern,
+          fingerPattern
+        };
+      }
+
+      /**
+       * Cerca e valida diteggiature suonabili per qualsiasi accordo.
+       */
+      function searchPlayableVoicings(chordTheory, maxResults = 6) {
+        const results = [];
+        const seenPatterns = new Set();
+
+        const requiredBassPc = chordTheory.bassPc !== null ? chordTheory.bassPc : chordTheory.rootPc;
+        const allowedPcs = new Set(chordTheory.tones.map(t => t.pc));
+        if (chordTheory.bassPc !== null) allowedPcs.add(chordTheory.bassPc);
+
+        // 1. Posizioni aperte curate
+        CURATED_OPEN_VOICINGS.forEach(v => {
+          if (v.rootPc === chordTheory.rootPc && v.typeId === chordTheory.typeId) {
+            const analyzed = analyzeVoicing(v, chordTheory);
+            const actualBassPc = analyzed.playedStrings[0]?.pc;
+            if (!analyzed.hasInvalidPitch && actualBassPc === requiredBassPc && !seenPatterns.has(analyzed.fretPattern)) {
+              seenPatterns.add(analyzed.fretPattern);
+              results.push(analyzed);
+            }
+          }
+        });
+
+        // 2. Template mobili trasposti sulle 12 tonalità (in ordine di posizione più bassa -> più alta)
+        if (chordTheory.bassPc === null) {
+          const transposedList = [];
+          MOVABLE_TEMPLATES.forEach(tpl => {
+            if (tpl.typeId !== chordTheory.typeId) return;
+            const rootOpenPc = STANDARD_TUNING_MIDI[tpl.rootStr] % 12;
+            let shift = (chordTheory.rootPc - rootOpenPc + 12) % 12;
+            if (shift === 0) shift = 12;
+
+            const rels = tpl.customRel || tpl.offsets;
+            const frets = rels.map(r => (r === null || r === undefined || r === -1) ? -1 : shift + r);
+
+            if (frets.some(f => f < -1 || f > 15)) return;
+
+            let barre = null;
+            if (tpl.hasBarre && shift > 0) {
+              const barreStrings = [];
+              tpl.fingers.forEach((fg, idx) => {
+                if (fg === 1 && frets[idx] === shift) barreStrings.push(6 - idx);
+              });
+              if (barreStrings.length >= 2) {
+                barre = {
+                  fret: shift,
+                  fromString: Math.max(...barreStrings),
+                  toString: Math.min(...barreStrings),
+                  finger: 1
+                };
+              }
+            }
+
+            const analyzed = analyzeVoicing({
+              frets,
+              fingers: tpl.fingers,
+              barre,
+              category: tpl.category,
+              difficulty: tpl.difficulty
+            }, chordTheory);
+
+            if (!analyzed.hasInvalidPitch) {
+              transposedList.push(analyzed);
+            }
+          });
+
+          // Ordina per tasto iniziale crescente (es. per Rem: prima 5° tasto forma Lam, poi 10° tasto forma Mim)
+          transposedList.sort((a, b) => a.minFret - b.minFret);
+          transposedList.forEach(analyzed => {
+            if (!seenPatterns.has(analyzed.fretPattern)) {
+              seenPatterns.add(analyzed.fretPattern);
+              results.push(analyzed);
+            }
+          });
+        }
+
+        // 3. Generatore algoritmico per Slash Chords, rivolti e accordi complessi
+        if (results.length < maxResults) {
+          const generated = algorithmicVoicingFinder(chordTheory, requiredBassPc, allowedPcs, seenPatterns);
+          generated.forEach(g => {
+            if (results.length < maxResults && !g.hasInvalidPitch && !seenPatterns.has(g.fretPattern)) {
+              seenPatterns.add(g.fretPattern);
+              results.push(g);
+            }
+          });
+        }
+
+        return results;
+      }
+
+      function algorithmicVoicingFinder(chordTheory, requiredBassPc, allowedPcs, seenPatterns) {
+        const candidates = [];
+        const windows = [
+          { min: 0, max: 4, isOpenWin: true },
+          { min: 1, max: 4, isOpenWin: false },
+          { min: 2, max: 5, isOpenWin: false },
+          { min: 3, max: 6, isOpenWin: false },
+          { min: 4, max: 7, isOpenWin: false },
+          { min: 5, max: 8, isOpenWin: false },
+          { min: 7, max: 10, isOpenWin: false },
+          { min: 8, max: 11, isOpenWin: false }
+        ];
+
+        const essentialPcs = chordTheory.tones
+          .filter(t => ['1', '3', 'b3', '2', '4', '7', 'b7', 'bb7', '6', '9', 'b9', '#9', '#11', 'b13', '13', 'b5', '#5'].includes(t.interval))
+          .map(t => t.pc);
+
+        for (const win of windows) {
+          for (let bassStr = 0; bassStr <= 2; bassStr++) {
+            const openPc = STANDARD_TUNING_MIDI[bassStr] % 12;
+            let bassFret = -1;
+            for (let f = win.min; f <= win.max; f++) {
+              if (!win.isOpenWin && f === 0) continue;
+              if ((openPc + f) % 12 === requiredBassPc) {
+                bassFret = f;
+                break;
+              }
+            }
+            if (bassFret === -1) continue;
+
+            const frets = [-1, -1, -1, -1, -1, -1];
+            frets[bassStr] = bassFret;
+            const usedPcs = new Set([requiredBassPc]);
+
+            for (let s = bassStr + 1; s < 6; s++) {
+              const sOpenPc = STANDARD_TUNING_MIDI[s] % 12;
+              let bestFret = -1;
+              let bestScore = -999;
+
+              for (let f = win.min; f <= win.max; f++) {
+                if (!win.isOpenWin && f === 0) continue;
+                const pc = (sOpenPc + f) % 12;
+                if (!allowedPcs.has(pc)) continue;
+
+                let score = 0;
+                if (!usedPcs.has(pc)) score += 20;
+                if (essentialPcs.includes(pc)) score += 15;
+                if (f === 0) score += 10;
+                if (f === bassFret) score += 6;
+
+                if (score > bestScore) {
+                  bestScore = score;
+                  bestFret = f;
+                }
+              }
+
+              if (bestFret !== -1) {
+                frets[s] = bestFret;
+                usedPcs.add((sOpenPc + bestFret) % 12);
+              }
+            }
+
+            const activeFrets = frets.filter(f => f > 0);
+            const playedCount = frets.filter(f => f >= 0).length;
+            if (playedCount < 3) continue;
+
+            const coveredEssential = essentialPcs.filter(pc => usedPcs.has(pc)).length;
+            const minRequired = Math.min(essentialPcs.length, 3);
+            if (coveredEssential < minRequired) continue;
+
+            let firstPlayed = frets.findIndex(f => f >= 0);
+            let lastPlayed = 5 - [...frets].reverse().findIndex(f => f >= 0);
+            let internalMutes = 0;
+            for (let i = firstPlayed; i <= lastPlayed; i++) {
+              if (frets[i] === -1) internalMutes++;
+            }
+            if (internalMutes > 1) continue;
+
+            const fingers = assignRealisticFingers(frets);
+            if (!fingers) continue;
+
+            const hasOpen = frets.includes(0);
+            const barreInfo = detectBarre(frets, fingers);
+            const category = chordTheory.bassPc !== null
+              ? (hasOpen ? 'Posizione aperta (Slash)' : 'Posizione mobile (Slash)')
+              : (hasOpen ? 'Posizione aperta' : (barreInfo ? 'Posizione con barrè' : 'Posizione mobile'));
+
+            const difficulty = activeFrets.length <= 2 ? 'Principiante' : (activeFrets.length === 3 && !barreInfo ? 'Intermedio' : 'Avanzato');
+
+            const analyzed = analyzeVoicing({
+              frets,
+              fingers,
+              barre: barreInfo,
+              category,
+              difficulty
+            }, chordTheory);
+
+            if (!analyzed.hasInvalidPitch && !seenPatterns.has(analyzed.fretPattern)) {
+              candidates.push({ analyzed, score: coveredEssential * 10 + playedCount - internalMutes * 5 });
+            }
+          }
+        }
+
+        return candidates
+          .sort((a, b) => b.score - a.score)
+          .map(c => c.analyzed);
+      }
+
+      function assignRealisticFingers(frets) {
+        const fretted = [];
+        for (let s = 0; s < 6; s++) {
+          if (frets[s] > 0) fretted.push({ s, fret: frets[s] });
+        }
+        if (fretted.length === 0) return [0, 0, 0, 0, 0, 0];
+
+        const minF = Math.min(...fretted.map(x => x.fret));
+        const maxF = Math.max(...fretted.map(x => x.fret));
+        if (maxF - minF > 3) return null;
+
+        const fingers = [0, 0, 0, 0, 0, 0];
+        const minFretItems = fretted.filter(x => x.fret === minF);
+        let fingerCounter = 1;
+
+        if (minFretItems.length >= 2) {
+          const minS = Math.min(...minFretItems.map(x => x.s));
+          const maxS = Math.max(...minFretItems.map(x => x.s));
+          let openInsideBarre = false;
+          for (let s = minS; s <= maxS; s++) {
+            if (frets[s] === 0) openInsideBarre = true;
+          }
+          if (!openInsideBarre) {
+            minFretItems.forEach(item => { fingers[item.s] = 1; });
+            fingerCounter = 2;
+          }
+        }
+
+        const remaining = fretted
+          .filter(x => fingers[x.s] === 0)
+          .sort((a, b) => a.fret !== b.fret ? a.fret - b.fret : a.s - b.s);
+
+        for (const item of remaining) {
+          if (fingerCounter > 4) return null;
+          fingers[item.s] = fingerCounter++;
+        }
+
+        return fingers;
+      }
+
+      function detectBarre(frets, fingers) {
+        const f1Strings = [];
+        for (let s = 0; s < 6; s++) {
+          if (fingers[s] === 1 && frets[s] > 0) f1Strings.push({ s, fret: frets[s] });
+        }
+        if (f1Strings.length >= 2 && new Set(f1Strings.map(x => x.fret)).size === 1) {
+          return {
+            fret: f1Strings[0].fret,
+            fromString: 6 - Math.min(...f1Strings.map(x => x.s)),
+            toString: 6 - Math.max(...f1Strings.map(x => x.s)),
+            finger: 1
+          };
+        }
+        return null;
+      }
+
+      return {
+        CURATED_OPEN_VOICINGS,
+        analyzeVoicing,
+        searchPlayableVoicings
+      };
+    })();
+
+    /**
+     * ============================================================================
+     * MODULO 3: SVG FRETBOARD RENDERER (Diagrammi Vettoriali Nitidi & Accessibili)
+     * Mostra sempre i numeri dei tasti a sinistra e le note esatte sotto ogni corda.
+     * ============================================================================
+     */
+    const FretboardSVG = (() => {
+      const ROLE_COLORS = {
+        root:    { fill: '#1D4ED8', text: '#FFFFFF', label: 'Fondamentale (R)' },
+        third:   { fill: '#0D9488', text: '#FFFFFF', label: 'Terza (3 / b3)' },
+        fifth:   { fill: '#475569', text: '#FFFFFF', label: 'Quinta (5 / b5 / #5)' },
+        seventh: { fill: '#7C3AED', text: '#FFFFFF', label: 'Settima (7 / b7)' },
+        ext:     { fill: '#D97706', text: '#FFFFFF', label: 'Estensioni / Sus' },
+        bass:    { fill: '#BE123C', text: '#FFFFFF', label: 'Nota al Basso' }
+      };
+
+      function render(voicing, options = {}) {
+        const {
+          compact = false,
+          showNotes = true
+        } = options;
+
+        const width = compact ? 195 : 265;
+        const height = compact ? 220 : 292;
+        const padLeft = compact ? 30 : 40;
+        const padRight = compact ? 18 : 24;
+        const padTop = compact ? 32 : 40;
+        const padBottom = compact ? 28 : 36;
+
+        const numStrings = 6;
+        const numFrets = 5;
+        const gridW = width - padLeft - padRight;
+        const gridH = height - padTop - padBottom;
+        const strGap = gridW / (numStrings - 1);
+        const fretGap = gridH / numFrets;
+
+        const baseFret = voicing.baseFret || 1;
+        const isFirstPos = baseFret === 1;
+
+        let svg = `<svg viewBox="0 0 ${width} ${height}" class="w-full h-auto max-w-[${width}px] mx-auto select-none" role="img" aria-label="Diagramma accordo ${voicing.fretPattern}">`;
+
+        // Sfondo tastiera pulito
+        svg += `<rect x="${padLeft}" y="${padTop}" width="${gridW}" height="${gridH}" fill="#FFFFFF" rx="2" />`;
+
+        // Capotasto (Nut) se tasto iniziale = 1
+        if (isFirstPos) {
+          svg += `<rect x="${padLeft - 1}" y="${padTop - 4}" width="${gridW + 2}" height="5" fill="#0F172A" rx="1" />`;
+        }
+
+        // Numeri di riferimento dei tasti sul lato sinistro (chiari anche in prima posizione: 1, 2, 3...)
+        for (let f = 1; f <= numFrets; f++) {
+          const fretNumber = baseFret + f - 1;
+          const yCenter = padTop + (f - 0.5) * fretGap + (compact ? 3 : 3.5);
+          const showLabel = isFirstPos ? (f <= 4) : (f === 1 || f === 3);
+          if (showLabel) {
+            svg += `<text x="${padLeft - 7}" y="${yCenter}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="${compact ? 9.5 : 11}" font-weight="${f === 1 && !isFirstPos ? '700' : '500'}" fill="${f === 1 && !isFirstPos ? '#0F172A' : '#64748B'}">${fretNumber}${!isFirstPos && f === 1 ? 'fr' : ''}</text>`;
+          }
+        }
+
+        // Linee orizzontali dei tasti
+        for (let f = 0; f <= numFrets; f++) {
+          const y = padTop + f * fretGap;
+          svg += `<line x1="${padLeft}" y1="${y}" x2="${padLeft + gridW}" y2="${y}" stroke="#CBD5E1" stroke-width="${f === 0 ? 1.5 : 1.2}" />`;
+        }
+
+        // Linee verticali delle 6 corde (6ª Mi a sinistra -> 1ª mi a destra)
+        for (let s = 0; s < numStrings; s++) {
+          const x = padLeft + s * strGap;
+          const strokeW = 1.9 - s * 0.18;
+          svg += `<line x1="${x}" y1="${padTop}" x2="${x}" y2="${padTop + gridH}" stroke="#64748B" stroke-width="${strokeW.toFixed(2)}" />`;
+        }
+
+        // Eventuale Barrè
+        if (voicing.barre && voicing.barre.fret >= baseFret && voicing.barre.fret < baseFret + numFrets) {
+          const relFret = voicing.barre.fret - baseFret + 1;
+          const y = padTop + (relFret - 0.5) * fretGap;
+          const fromIdx = 6 - voicing.barre.fromString;
+          const toIdx = 6 - voicing.barre.toString;
+          const x1 = padLeft + Math.min(fromIdx, toIdx) * strGap;
+          const x2 = padLeft + Math.max(fromIdx, toIdx) * strGap;
+          const barH = compact ? 14 : 18;
+          svg += `<rect x="${x1 - barH / 2}" y="${y - barH / 2}" width="${(x2 - x1) + barH}" height="${barH}" rx="${barH / 2}" fill="#1D4ED8" opacity="0.22" stroke="#1D4ED8" stroke-width="1.5" />`;
+        }
+
+        // Indicatori sopra il capotasto (O = corda a vuoto, X = corda muta) e note alla base
+        for (let s = 0; s < numStrings; s++) {
+          const x = padLeft + s * strGap;
+          const fret = voicing.frets[s];
+          const topY = padTop - (compact ? 11 : 14);
+          const botY = padTop + gridH + (compact ? 14 : 18);
+
+          if (fret === -1) {
+            const r = compact ? 3.5 : 4.5;
+            svg += `<g stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round">
+                      <line x1="${x - r}" y1="${topY - r}" x2="${x + r}" y2="${topY + r}" />
+                      <line x1="${x + r}" y1="${topY - r}" x2="${x - r}" y2="${topY + r}" />
+                    </g>`;
+            if (showNotes) {
+              svg += `<text x="${x}" y="${botY}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="${compact ? 8.5 : 10}" font-weight="500" fill="#94A3B8">X</text>`;
+            }
+          } else if (fret === 0) {
+            const played = voicing.playedStrings.find(ps => ps.stringIndex === s);
+            const roleColor = played && ROLE_COLORS[played.role] ? ROLE_COLORS[played.role].fill : '#0F172A';
+            svg += `<circle cx="${x}" cy="${topY}" r="${compact ? 4.2 : 5.2}" fill="none" stroke="${roleColor}" stroke-width="2" />`;
+          }
+
+          // Nota suonata alla base della corda (es. X | X | Re | La | Re | Fa)
+          if (showNotes && fret >= 0) {
+            const played = voicing.playedStrings.find(ps => ps.stringIndex === s);
+            if (played) {
+              svg += `<text x="${x}" y="${botY}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="${compact ? 8.5 : 10}" font-weight="600" fill="#334155">${played.note}</text>`;
+            }
+          }
+        }
+
+        // Pallini delle dita sulla tastiera
+        voicing.playedStrings.forEach(ps => {
+          if (ps.fret <= 0) return;
+          const relFret = ps.fret - baseFret + 1;
+          if (relFret < 1 || relFret > numFrets) return;
+
+          const cx = padLeft + ps.stringIndex * strGap;
+          const cy = padTop + (relFret - 0.5) * fretGap;
+          const radius = compact ? 7.5 : 10;
+          const style = ROLE_COLORS[ps.role] || ROLE_COLORS.root;
+          const fingerLabel = ps.finger && ps.finger !== 0 ? ps.finger : '•';
+
+          svg += `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${style.fill}" />`;
+          svg += `<text x="${cx}" y="${cy + (compact ? 3.2 : 4)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="${compact ? 9.5 : 11.5}" font-weight="700" fill="${style.text}">${fingerLabel}</text>`;
+        });
+
+        svg += `</svg>`;
+        return svg;
+      }
+
+      function renderLegend() {
+        return `
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+            ${Object.values(ROLE_COLORS).map(r => `
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full inline-block shrink-0" style="background-color: ${r.fill}"></span>
+                <span>${r.label}</span>
+              </span>
+            `).join('')}
+            <span class="inline-flex items-center gap-1 text-slate-500 ml-auto font-mono">
+              <strong>O</strong> = Vuota • <strong>X</strong> = Muta • <strong>1-4</strong> = Dita
+            </span>
+          </div>
+        `;
+      }
+
+      return { render, renderLegend, ROLE_COLORS };
+    })();
+
+    /**
+     * ============================================================================
+     * MODULO 4: REVERSE CHORD ENGINE (Motore di Riconoscimento Accordi)
+     * Analizza direttamente l'insieme unico delle note selezionate (uniquePcs),
+     * riconoscendo al 100% accordi esatti come {Re, Fa#, La} -> Re Maggiore
+     * anche se l'utente non ha cliccato esplicitamente la corda a vuoto.
+     * ============================================================================
+     */
+    const ReverseChordEngine = (() => {
+      const { CHORD_TYPES, INTERVAL_DEFS, buildChordTheory, getRootName } = MusicTheoryEngine;
+
+      function identifyChords(selectedPcs, bassPc = null, accidentalMode = 'auto', notationMode = 'it') {
+        const uniquePcs = [...new Set(selectedPcs.map(p => ((p % 12) + 12) % 12))];
+        if (uniquePcs.length < 2) return [];
+
+        const matches = [];
+
+        for (let rootPc = 0; rootPc < 12; rootPc++) {
+          // La fondamentale deve essere presente tra le note selezionate
+          if (!uniquePcs.includes(rootPc)) continue;
+
+          CHORD_TYPES.forEach(type => {
+            const chordPcs = type.intervals.map(iv => (rootPc + INTERVAL_DEFS[iv].semitones) % 12);
+            const chordPcSet = new Set(chordPcs);
+
+            // Nessuna nota selezionata deve essere estranea all'accordo
+            const extraneousPcs = uniquePcs.filter(pc => !chordPcSet.has(pc));
+            if (extraneousPcs.length > 0) return;
+
+            const matchedChordTones = chordPcs.filter(pc => uniquePcs.includes(pc));
+            const missingChordTones = chordPcs.filter(pc => !uniquePcs.includes(pc));
+
+            const coverageRatio = matchedChordTones.length / chordPcs.length;
+            if (coverageRatio < 0.65) return;
+
+            const isExactSet = missingChordTones.length === 0 && uniquePcs.length === chordPcSet.size;
+
+            // Punteggio che premia gli accordi completi ed esatti (es. {D, F#, A} => D Maj = 100%)
+            // senza penalizzare il fatto che la nota più grave sulla tastiera sia un altro grado
+            // (es. quando l'utente diteggia solo le dita senza toccare la 4ª corda Re a vuoto)
+            let score = Math.round(coverageRatio * 80);
+            if (isExactSet) {
+              score = 100;
+            } else {
+              score -= missingChordTones.length * 6;
+            }
+
+            // Determina se mostrare lo slash bass:
+            // Se tutte le note dell'accordo sono presenti (es. Re, Fa#, La) ma sulla tastiera
+            // l'utente ha premuto solo le dita senza toccare la corda a vuoto, priorità allo stato fondamentale;
+            // se il basso differisce, viene comunque segnalato il rivolto senza penalizzare il punteggio.
+            const hasDistinctBass = bassPc !== null && bassPc !== rootPc && chordPcSet.has(bassPc);
+            const effectiveBass = hasDistinctBass ? bassPc : null;
+
+            const theory = buildChordTheory(rootPc, type.id, effectiveBass, accidentalMode, notationMode);
+
+            // Bonus ordinamento interno per triadi e settime standard rispetto a strutture rare
+            let tieBreaker = 0;
+            if (type.id === 'maj' || type.id === 'min') tieBreaker = 5;
+            else if (['7', 'maj7', 'm7', 'sus2', 'sus4'].includes(type.id)) tieBreaker = 3;
+
+            matches.push({
+              theory,
+              score: Math.min(100, Math.max(10, score)),
+              tieBreaker,
+              missingCount: missingChordTones.length,
+              missingNotes: missingChordTones.map(pc => getRootName(pc, accidentalMode, notationMode)),
+              isExact: isExactSet
+            });
+          });
+        }
+
+        matches.sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          if (b.tieBreaker !== a.tieBreaker) return b.tieBreaker - a.tieBreaker;
+          return a.theory.intervals.length - b.theory.intervals.length;
+        });
+
+        const topMatches = matches.slice(0, 10);
+        if (topMatches.length > 1 && topMatches[0].score === topMatches[1].score && topMatches[0].tieBreaker === topMatches[1].tieBreaker) {
+          topMatches.forEach(m => {
+            if (m.score === topMatches[0].score && m.tieBreaker === topMatches[0].tieBreaker) {
+              m.isAmbiguous = true;
+            }
+          });
+        }
+
+        return topMatches;
+      }
+
+      return { identifyChords };
+    })();
+
+    /**
+     * ============================================================================
+     * MODULO 5: APPLICAZIONE PRINCIPALE & UI CONTROLLER
+     * ============================================================================
+     */
+    const App = (() => {
+      // Stato reattivo dell'applicazione (Notazione Italiana 'it' e Enarmonia 'auto' fissi)
+      const state = {
+        activeView: 'archive',
+        notationMode: 'it',     // 'it' (Do Re Mi - DEFAULT) | 'en' (C D E)
+        accidentalMode: 'auto', // Fisso in automatico
+        selectedRoot: 'all',    // 'all' o 0..11
+        builderDiff: 'all',
+        reverseFrets: [-1, -1, -1, -1, -1, -1],
+        reverseManualPcs: [],
+        favorites: [],
+        history: [],
+        currentModalChord: null,
+        currentModalVoicings: [],
+        currentModalVoicingIdx: 0,
+        explanationLevel: 'simple'
+      };
+
+      let ALL_ARCHIVE_CHORDS = [];
+
+      function init() {
+        loadStorage();
+        buildFullArchiveIndex();
+        renderRootSelectorBar();
+        initSlashSelectors();
+        initBuilderSelectors();
+        initReverseFinderUI();
+
+        document.getElementById('badge-total-chords').textContent = ALL_ARCHIVE_CHORDS.length;
+        updateFavBadge();
+
+        handleArchiveFilter();
+        updateSlashTool();
+        updateBuilder();
+        renderSavedViews();
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeModal();
+        });
+      }
+
+      function loadStorage() {
+        try {
+          const favs = JSON.parse(localStorage.getItem('acpro_favorites') || '[]');
+          const hist = JSON.parse(localStorage.getItem('acpro_history') || '[]');
+          state.favorites = Array.isArray(favs) ? favs : [];
+          state.history = Array.isArray(hist) ? hist : [];
+        } catch (err) {
+          state.favorites = [];
+          state.history = [];
+        }
+      }
+
+      function saveStorage() {
+        try {
+          localStorage.setItem('acpro_favorites', JSON.stringify(state.favorites));
+          localStorage.setItem('acpro_history', JSON.stringify(state.history));
+        } catch (err) {
+          // Storage non disponibile
+        }
+        updateFavBadge();
+      }
+
+      function updateFavBadge() {
+        const badge = document.getElementById('badge-fav-count');
+        if (badge) badge.textContent = state.favorites.length;
+      }
+
+      function buildFullArchiveIndex() {
+        ALL_ARCHIVE_CHORDS = [];
+        for (let rootPc = 0; rootPc < 12; rootPc++) {
+          MusicTheoryEngine.CHORD_TYPES.forEach(type => {
+            const theory = MusicTheoryEngine.buildChordTheory(rootPc, type.id, null, state.accidentalMode, state.notationMode);
+            const voicings = VoicingEngine.searchPlayableVoicings(theory, 5);
+            if (voicings.length > 0) {
+              ALL_ARCHIVE_CHORDS.push({
+                key: `${rootPc}_${type.id}`,
+                rootPc,
+                typeId: type.id,
+                family: type.family,
+                theory,
+                voicings
+              });
+            }
+          });
+        }
+      }
+
+      function setNotationMode(mode) {
+        state.notationMode = mode;
+        ['it', 'en'].forEach(m => {
+          const btn = document.getElementById(`btn-not-${m}`);
+          if (m === mode) {
+            btn.className = 'px-2.5 py-1.5 text-xs font-semibold rounded-md transition bg-white text-brand-700 shadow-sm';
+          } else {
+            btn.className = 'px-2.5 py-1.5 text-xs font-medium rounded-md transition text-slate-600 hover:text-slate-900';
+          }
+        });
+
+        const tuningBadge = document.getElementById('header-tuning-badge');
+        if (tuningBadge) {
+          tuningBadge.textContent = mode === 'it'
+            ? '6 & 12 Corde • Mi-La-Re-Sol-Si-Mi'
+            : '6 & 12 Corde • E-A-D-G-B-E';
+        }
+
+        refreshAllViews();
+      }
+
+      function refreshAllViews() {
+        buildFullArchiveIndex();
+        renderRootSelectorBar();
+        initSlashSelectors(true);
+        initBuilderSelectors(true);
+        renderInteractiveFretboard();
+        renderReverseNoteButtons();
+        handleArchiveFilter();
+        updateSlashTool();
+        updateBuilder();
+        updateReverseResults();
+        renderSavedViews();
+
+        if (state.currentModalChord && !document.getElementById('chord-detail-modal').classList.contains('hidden')) {
+          const c = state.currentModalChord;
+          const updatedTheory = MusicTheoryEngine.buildChordTheory(c.rootPc, c.typeId, c.bassPc, state.accidentalMode, state.notationMode);
+          state.currentModalChord = updatedTheory;
+          state.currentModalVoicings = VoicingEngine.searchPlayableVoicings(updatedTheory, 6);
+          renderModalContent();
+        }
+      }
+
+      function toggleTuningBanner() {
+        const banner = document.getElementById('tuning-info-banner');
+        banner.classList.toggle('hidden');
+      }
+
+      function navigate(viewId) {
+        state.activeView = viewId;
+        const views = ['archive', 'slash', 'builder', 'reverse', 'saved'];
+        views.forEach(v => {
+          const el = document.getElementById(`view-${v}`);
+          if (el) el.classList.toggle('hidden', v !== viewId);
+        });
+
+        document.querySelectorAll('.nav-tab-desktop').forEach(btn => {
+          const isMatch = btn.dataset.nav === viewId;
+          btn.classList.toggle('border-brand-600', isMatch);
+          btn.classList.toggle('text-brand-600', isMatch);
+          btn.classList.toggle('border-transparent', !isMatch);
+          btn.classList.toggle('text-slate-600', !isMatch);
+        });
+
+        document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
+          const isMatch = btn.dataset.nav === viewId;
+          btn.classList.toggle('text-brand-600', isMatch);
+          btn.classList.toggle('font-semibold', isMatch);
+          btn.classList.toggle('text-slate-500', !isMatch);
+        });
+
+        if (viewId === 'saved') renderSavedViews();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ========================================================================
+      // SEZIONE 1: ARCHIVIO ACCORDI (FONDAMENTALI IN ALTO + GRIGLIA SCHEDE)
+      // ========================================================================
+      function renderRootSelectorBar() {
+        const container = document.getElementById('root-selector-bar');
+        if (!container) return;
+
+        const labels = state.notationMode === 'it'
+          ? MusicTheoryEngine.DUAL_LABELS_IT
+          : MusicTheoryEngine.DUAL_LABELS_EN;
+
+        const isAll = state.selectedRoot === 'all';
+        let html = `
+          <button type="button" onclick="App.selectRoot('all')"
+            class="px-3 py-2 rounded-lg text-xs font-semibold border transition active:scale-95
+            ${isAll ? 'bg-brand-600 text-white border-brand-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400'}">
+            Tutte
+          </button>
+        `;
+
+        labels.forEach((lbl, pc) => {
+          const isSelected = state.selectedRoot === pc;
+          html += `
+            <button type="button" onclick="App.selectRoot(${pc})"
+              class="px-3 py-2 rounded-lg text-xs font-mono font-semibold border transition active:scale-95
+              ${isSelected ? 'bg-brand-600 text-white border-brand-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400'}">
+              ${lbl}
+            </button>
+          `;
+        });
+
+        container.innerHTML = html;
+      }
+
+      function selectRoot(rootVal) {
+        state.selectedRoot = rootVal === 'all' ? 'all' : Number(rootVal);
+        renderRootSelectorBar();
+        handleArchiveFilter();
+      }
+
+      function handleArchiveFilter() {
+        const familyEl = document.getElementById('filter-family');
+        const voicingTypeEl = document.getElementById('filter-voicing-type');
+        const countBadge = document.getElementById('archive-results-count');
+        const grid = document.getElementById('archive-grid');
+        if (!familyEl || !voicingTypeEl || !grid) return;
+
+        const familyFilter = familyEl.value;
+        const voicingTypeFilter = voicingTypeEl.value;
+
+        const filtered = ALL_ARCHIVE_CHORDS.filter(item => {
+          if (state.selectedRoot !== 'all' && item.rootPc !== state.selectedRoot) return false;
+          if (familyFilter !== 'all' && item.family !== familyFilter) return false;
+
+          if (voicingTypeFilter !== 'all') {
+            const hasMatchingVoicing = item.voicings.some(v => {
+              if (voicingTypeFilter === 'open') return v.category.toLowerCase().includes('aperta');
+              if (voicingTypeFilter === 'barre') return v.category.toLowerCase().includes('barrè') || Boolean(v.barre);
+              if (voicingTypeFilter === 'movable') return v.category.toLowerCase().includes('mobile');
+              return true;
+            });
+            if (!hasMatchingVoicing) return false;
+          }
+
+          return true;
+        });
+
+        if (countBadge) {
+          countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'accordo' : 'accordi'}`;
+        }
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-white rounded-xl border border-slate-200 p-8 text-center">
+              <p class="text-sm font-semibold text-slate-800">Nessun accordo trovato con i filtri selezionati.</p>
+              <p class="text-xs text-slate-500 mt-1">Prova a selezionare un'altra nota fondamentale oppure imposta "Tutte le famiglie" o "Tutte le posizioni".</p>
+            </div>
+          `;
+          return;
+        }
+
+        renderChordGrid('archive-grid', filtered);
+      }
+
+      function renderChordGrid(containerId, items) {
+        const grid = document.getElementById(containerId);
+        if (!grid) return;
+
+        const voicingTypeEl = document.getElementById('filter-voicing-type');
+        const activeVoicingFilter = (containerId === 'archive-grid' && voicingTypeEl) ? voicingTypeEl.value : 'all';
+
+        grid.innerHTML = items.map(item => {
+          const { theory, voicings, key, rootPc, typeId } = item;
+
+          let primaryVoicing = voicings[0];
+          if (activeVoicingFilter !== 'all') {
+            const matchedV = voicings.find(v => {
+              if (activeVoicingFilter === 'open') return v.category.toLowerCase().includes('aperta');
+              if (activeVoicingFilter === 'barre') return v.category.toLowerCase().includes('barrè') || Boolean(v.barre);
+              if (activeVoicingFilter === 'movable') return v.category.toLowerCase().includes('mobile');
+              return true;
+            });
+            if (matchedV) primaryVoicing = matchedV;
+          }
+
+          const isFav = state.favorites.some(f => f.key === key);
+          const bassParam = theory.bassPc !== null ? theory.bassPc : 'null';
+
+          return `
+            <article class="bg-white rounded-xl border border-slate-200 hover:border-brand-400 shadow-xs hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+              <div class="p-4 pb-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="text-lg font-mono font-bold text-slate-900 tracking-tight">${theory.symbol}</h3>
+                      ${theory.symbol !== theory.symbolEn ? `<span class="text-[11px] font-mono text-slate-400">(${theory.symbolEn})</span>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-500 truncate mt-0.5">${theory.fullName}</p>
+                  </div>
+                  <button type="button" onclick="App.toggleFavoriteItem('${key}', ${rootPc}, '${typeId}', ${bassParam})"
+                    class="p-2 rounded-lg border border-slate-100 hover:bg-slate-50 text-slate-400 hover:text-brand-600 transition shrink-0"
+                    title="${isFav ? 'Rimuovi dai preferiti' : 'Aggiungi ai preferiti'}" aria-label="Preferito">
+                    <svg class="w-4 h-4 ${isFav ? 'text-brand-600 fill-brand-600' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="mt-2.5 flex items-center justify-between text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
+                  <span class="font-mono font-semibold text-brand-700">${theory.tones.map(t => t.note).join(' – ')}</span>
+                  <span class="font-mono text-slate-500">${theory.intervals.join('-')}</span>
+                </div>
+              </div>
+
+              <!-- Diagramma SVG Compatto -->
+              <div class="px-4 py-1 cursor-pointer" onclick="App.openChordModal(${rootPc}, '${typeId}', ${bassParam})">
+                ${primaryVoicing ? FretboardSVG.render(primaryVoicing, { compact: true }) : ''}
+              </div>
+
+              <div class="p-3 pt-2 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500 truncate">${primaryVoicing ? primaryVoicing.category : ''} • ${voicings.length} pos.</span>
+                <button type="button" onclick="App.openChordModal(${rootPc}, '${typeId}', ${bassParam})"
+                  class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition shrink-0">
+                  Dettagli →
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // ========================================================================
+      // SEZIONE 2: SLASH CHORDS & NOTE AL BASSO
+      // ========================================================================
+      function initSlashSelectors(preserveValues = false) {
+        const rootSel = document.getElementById('slash-root');
+        const typeSel = document.getElementById('slash-type');
+        const bassSel = document.getElementById('slash-bass');
+        if (!rootSel || !typeSel || !bassSel) return;
+
+        const prevRoot = preserveValues ? rootSel.value : '0';
+        const prevType = preserveValues ? typeSel.value : 'maj';
+        const prevBass = preserveValues ? bassSel.value : '4';
+
+        const dualLabels = state.notationMode === 'it'
+          ? MusicTheoryEngine.DUAL_LABELS_IT
+          : MusicTheoryEngine.DUAL_LABELS_EN;
+
+        const notesOpts = dualLabels.map((lbl, pc) => `<option value="${pc}">${lbl}</option>`).join('');
+        rootSel.innerHTML = notesOpts;
+        bassSel.innerHTML = notesOpts;
+
+        typeSel.innerHTML = MusicTheoryEngine.CHORD_TYPES.slice(0, 18).map(t =>
+          `<option value="${t.id}">${t.name}</option>`
+        ).join('');
+
+        rootSel.value = prevRoot;
+        typeSel.value = prevType;
+        bassSel.value = prevBass;
+      }
+
+      function applySlashPreset(rootPc, typeId, bassPc) {
+        document.getElementById('slash-root').value = String(rootPc);
+        document.getElementById('slash-type').value = typeId;
+        document.getElementById('slash-bass').value = String(bassPc);
+        updateSlashTool();
+      }
+
+      function updateSlashTool() {
+        const rootSel = document.getElementById('slash-root');
+        const typeSel = document.getElementById('slash-type');
+        const bassSel = document.getElementById('slash-bass');
+        if (!rootSel || !typeSel || !bassSel) return;
+
+        const rootPc = parseInt(rootSel.value, 10);
+        const typeId = typeSel.value;
+        const bassPc = parseInt(bassSel.value, 10);
+
+        const theory = MusicTheoryEngine.buildChordTheory(rootPc, typeId, bassPc, state.accidentalMode, state.notationMode);
+        const voicings = VoicingEngine.searchPlayableVoicings(theory, 4);
+        const primaryVoicing = voicings[0] || null;
+        const explanation = MusicTheoryEngine.generateDynamicExplanation(theory, primaryVoicing);
+
+        const container = document.getElementById('slash-result-container');
+        container.innerHTML = `
+          <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="text-2xl font-mono font-bold text-slate-900">${theory.symbol}</span>
+                  ${theory.symbol !== theory.symbolEn ? `<span class="text-xs font-mono text-slate-400">(${theory.symbolEn})</span>` : ''}
+                  <span class="px-2.5 py-1 rounded-md text-xs font-semibold ${theory.inversionInfo.isInversion ? 'bg-brand-50 text-brand-700 border border-brand-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                    ${theory.inversionInfo.label}
+                  </span>
+                </div>
+                <p class="text-sm text-slate-600 mt-1">${theory.fullName} • Note costitutive: <strong class="font-mono text-slate-800">${theory.tones.map(t => t.note).join(' – ')}</strong></p>
+              </div>
+              <button type="button" onclick="App.openChordModal(${rootPc}, '${typeId}', ${bassPc})" class="self-start md:self-auto px-4 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
+                Apri Scheda Completa
+              </button>
+            </div>
+
+            <!-- Spiegazione armonica della nota al basso -->
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-sm text-slate-700">
+              <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider">Analisi della Nota al Basso e Inversione</h3>
+              <p>${theory.inversionInfo.explanation}</p>
+              <p class="text-xs text-slate-600 pt-1">${explanation.advancedText}</p>
+            </div>
+
+            <!-- Diagrammi Diteggiature -->
+            <div>
+              <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Diteggiature Disponibili (${voicings.length})</h3>
+              ${voicings.length > 0 ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  ${voicings.map((v, i) => `
+                    <div class="border border-slate-200 rounded-xl p-3 bg-white flex flex-col justify-between">
+                      <div class="flex items-center justify-between text-xs mb-1">
+                        <span class="font-semibold text-slate-800">Posizione #${i + 1}</span>
+                        <span class="font-mono text-slate-500">${v.fretPattern}</span>
+                      </div>
+                      ${FretboardSVG.render(v, { compact: true })}
+                      <div class="mt-2 pt-2 border-t border-slate-100 text-[11px] text-slate-600">
+                        Basso suonato: <strong class="text-rose-700 font-mono">${v.lowestNote}</strong> (${v.lowestInterval})
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="mt-4">${FretboardSVG.renderLegend()}</div>
+              ` : `
+                <div class="p-6 text-center bg-slate-50 rounded-xl border border-slate-200 text-sm text-slate-600">
+                  Nessuna diteggiatura ergonomica trovata entro 4 tasti per questa combinazione estrema. Prova un'altra nota al basso.
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      // ========================================================================
+      // SEZIONE 3: CHORD BUILDER (COSTRUTTORE PERSONALIZZATO)
+      // ========================================================================
+      function initBuilderSelectors(preserveValues = false) {
+        const rootSel = document.getElementById('builder-root');
+        const bassSel = document.getElementById('builder-bass');
+        if (!rootSel || !bassSel) return;
+
+        const prevRoot = preserveValues ? rootSel.value : '0';
+        const prevBass = preserveValues ? bassSel.value : 'root';
+
+        const dualLabels = state.notationMode === 'it'
+          ? MusicTheoryEngine.DUAL_LABELS_IT
+          : MusicTheoryEngine.DUAL_LABELS_EN;
+
+        rootSel.innerHTML = dualLabels.map((lbl, pc) => `<option value="${pc}">${lbl}</option>`).join('');
+        bassSel.innerHTML = `<option value="root">Nessuno (Fondamentale al basso)</option>` +
+          dualLabels.map((lbl, pc) => `<option value="${pc}">Basso: ${lbl}</option>`).join('');
+
+        rootSel.value = prevRoot;
+        bassSel.value = prevBass;
+      }
+
+      function setBuilderDifficulty(diff) {
+        state.builderDiff = diff;
+        document.querySelectorAll('.bdiff-btn').forEach(btn => {
+          const isMatch = btn.dataset.bdiff === diff;
+          btn.className = isMatch
+            ? 'bdiff-btn flex-1 py-1.5 text-xs font-semibold rounded-md bg-white text-brand-700 shadow-2xs'
+            : 'bdiff-btn flex-1 py-1.5 text-xs font-medium rounded-md text-slate-600';
+        });
+        updateBuilder();
+      }
+
+      function resetBuilder() {
+        document.getElementById('builder-root').value = '0';
+        document.getElementById('builder-base').value = 'maj';
+        document.getElementById('builder-bass').value = 'root';
+        document.querySelectorAll('#builder-extensions input[type="checkbox"]').forEach(cb => cb.checked = false);
+        setBuilderDifficulty('all');
+      }
+
+      function updateBuilder() {
+        const rootSel = document.getElementById('builder-root');
+        const baseSel = document.getElementById('builder-base');
+        const bassSel = document.getElementById('builder-bass');
+        if (!rootSel || !baseSel || !bassSel) return;
+
+        const rootPc = parseInt(rootSel.value, 10);
+        const baseId = baseSel.value;
+        const bassVal = bassSel.value;
+        const bassPc = bassVal === 'root' ? null : parseInt(bassVal, 10);
+
+        const checkedExts = Array.from(document.querySelectorAll('#builder-extensions input[type="checkbox"]:checked')).map(cb => cb.value);
+        const baseType = MusicTheoryEngine.CHORD_TYPES.find(t => t.id === baseId) || MusicTheoryEngine.CHORD_TYPES[0];
+
+        const combinedIntervals = [...baseType.intervals];
+        checkedExts.forEach(ext => {
+          if (!combinedIntervals.includes(ext)) combinedIntervals.push(ext);
+        });
+
+        let matchedType = MusicTheoryEngine.CHORD_TYPES.find(t =>
+          t.intervals.length === combinedIntervals.length &&
+          t.intervals.every(iv => combinedIntervals.includes(iv))
+        );
+
+        const rootName = MusicTheoryEngine.getRootName(rootPc, state.accidentalMode, state.notationMode);
+        const enRootName = MusicTheoryEngine.getRootName(rootPc, state.accidentalMode, 'en');
+        const extSuffix = checkedExts.length > 0 ? `(${checkedExts.join(',')})` : '';
+        const customLabel = matchedType ? null : {
+          symbol: `${rootName}${baseType.symbol}${extSuffix}`,
+          symbolEn: `${enRootName}${baseType.symbol}${extSuffix}`,
+          name: `${rootName} ${baseType.name} + ${checkedExts.join(', ')}`,
+          structure: `Accordo personalizzato con formula ${combinedIntervals.join(' – ')}`
+        };
+
+        const theory = MusicTheoryEngine.buildChordTheory(
+          rootPc,
+          matchedType ? matchedType.id : baseId,
+          bassPc,
+          state.accidentalMode,
+          state.notationMode,
+          combinedIntervals,
+          customLabel
+        );
+
+        let voicings = VoicingEngine.searchPlayableVoicings(theory, 6);
+        if (state.builderDiff !== 'all') {
+          voicings = voicings.filter(v => v.difficulty === state.builderDiff);
+        }
+
+        const expl = MusicTheoryEngine.generateDynamicExplanation(theory, voicings[0] || null);
+        const out = document.getElementById('builder-output');
+
+        out.innerHTML = `
+          <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+              <div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <h2 class="text-2xl font-mono font-bold text-slate-900">${theory.symbol}</h2>
+                  ${theory.symbol !== theory.symbolEn ? `<span class="text-xs font-mono text-slate-400">(${theory.symbolEn})</span>` : ''}
+                  <span class="px-2.5 py-0.5 rounded-md bg-brand-50 text-brand-700 text-xs font-semibold">${theory.fullName}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">${theory.structure}</p>
+              </div>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <div class="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                  <span class="text-slate-500">Formula:</span> <strong class="font-mono text-slate-900">${theory.intervals.join(' – ')}</strong>
+                </div>
+                <div class="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                  <span class="text-slate-500">Note:</span> <strong class="font-mono text-brand-700">${theory.tones.map(t => t.note).join(' – ')}</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabella Intervalli Costruiti -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="py-2 px-2 font-semibold">Nota</th>
+                    <th class="py-2 px-2 font-semibold">Intervallo</th>
+                    <th class="py-2 px-2 font-semibold">Grado</th>
+                    <th class="py-2 px-2 font-semibold">Semitoni</th>
+                    <th class="py-2 px-2 font-semibold">Descrizione</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${theory.tones.map(t => `
+                    <tr>
+                      <td class="py-2 px-2 font-mono font-bold text-slate-900">${t.note}</td>
+                      <td class="py-2 px-2 font-mono text-brand-700 font-semibold">${t.interval}</td>
+                      <td class="py-2 px-2 font-mono text-slate-600">${t.degree}</td>
+                      <td class="py-2 px-2 font-mono text-slate-600">${t.semitones} st</td>
+                      <td class="py-2 px-2 text-slate-700">${t.intervalName}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Diteggiature Generabili -->
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">
+                Diteggiature Suonabili (${voicings.length})
+              </h3>
+              ${voicings.length > 0 ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  ${voicings.map((v, i) => `
+                    <div class="border border-slate-200 rounded-xl p-3.5 bg-white flex flex-col justify-between">
+                      <div class="flex items-center justify-between text-xs mb-1">
+                        <span class="font-semibold text-slate-800">${v.category}</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${v.difficulty}</span>
+                      </div>
+                      ${FretboardSVG.render(v, { compact: true })}
+                      <div class="mt-2 pt-2 border-t border-slate-100 text-[11px] text-slate-600 flex items-center justify-between">
+                        <span>Tasti: <strong class="font-mono text-slate-800">${v.fretPattern}</strong></span>
+                        <span>Dita: <strong class="font-mono text-slate-800">${v.fingerPattern}</strong></span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="mt-4">${FretboardSVG.renderLegend()}</div>
+              ` : `
+                <div class="p-6 text-center bg-slate-50 rounded-xl border border-slate-200 text-sm text-slate-600">
+                  Nessuna diteggiatura trovata per il livello di difficoltà selezionato. Prova a impostare il filtro su "Tutte".
+                </div>
+              `}
+            </div>
+
+            <!-- Spiegazione Teorica Calcolata -->
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs sm:text-sm text-slate-700">
+              <h4 class="font-bold text-slate-900 text-xs uppercase tracking-wider">Spiegazione Teorico-Musicale</h4>
+              <p>${expl.simpleText}</p>
+              <p class="text-xs text-slate-600 pt-1">${expl.advancedText}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // ========================================================================
+      // SEZIONE 4: REVERSE CHORD FINDER (RICERCA INVERSA)
+      // ========================================================================
+      function initReverseFinderUI() {
+        renderInteractiveFretboard();
+        renderReverseNoteButtons();
+        updateReverseResults();
+      }
+
+      function renderInteractiveFretboard() {
+        const container = document.getElementById('interactive-fretboard-container');
+        if (!container) return;
+        const stringNames = MusicTheoryEngine.getStringNames(state.notationMode);
+        const numFrets = 12;
+
+        let html = `<div class="space-y-1.5">`;
+        html += `<div class="flex items-center gap-1.5 text-[10px] font-mono text-slate-400 text-center">`;
+        html += `<div class="w-16 shrink-0 text-left pl-1 font-semibold text-slate-500">Corda</div>`;
+        html += `<div class="flex-1 grid gap-1" style="grid-template-columns: repeat(13, minmax(0, 1fr));">`;
+        for (let f = 0; f <= numFrets; f++) {
+          html += `<div class="${[3,5,7,9,12].includes(f) ? 'font-bold text-slate-700' : ''}">${f === 0 ? '0 (O)' : f}</div>`;
+        }
+        html += `</div></div>`;
+
+        for (let s = 5; s >= 0; s--) {
+          const openMidi = MusicTheoryEngine.STANDARD_TUNING_MIDI[s];
+          const selectedFret = state.reverseFrets[s];
+
+          html += `<div class="flex items-center gap-1.5">`;
+          html += `<div class="w-16 text-xs font-mono font-semibold text-slate-700 shrink-0">${stringNames[s]}</div>`;
+          html += `<div class="flex-1 grid gap-1" style="grid-template-columns: repeat(13, minmax(0, 1fr));">`;
+
+          for (let f = 0; f <= numFrets; f++) {
+            const pc = (openMidi + f) % 12;
+            const noteLabel = MusicTheoryEngine.getRootName(pc, state.accidentalMode, state.notationMode);
+            const isSelected = selectedFret === f;
+
+            html += `
+              <button type="button" onclick="App.toggleFretboardCell(${s}, ${f})"
+                class="h-8 rounded-md text-[11px] font-mono font-semibold border transition flex items-center justify-center
+                ${isSelected
+                  ? 'bg-brand-600 text-white border-brand-700 shadow-xs'
+                  : (f === 0 ? 'bg-white text-slate-700 border-slate-300 hover:border-brand-400' : 'bg-white/80 text-slate-500 border-slate-200 hover:bg-brand-50 hover:text-brand-700')}">
+                ${noteLabel}
+              </button>
+            `;
+          }
+          html += `</div></div>`;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+      }
+
+      function renderReverseNoteButtons() {
+        const container = document.getElementById('reverse-note-buttons');
+        if (!container) return;
+        const activePcs = getActiveReversePcs().pcs;
+
+        let html = '';
+        for (let pc = 0; pc < 12; pc++) {
+          const label = MusicTheoryEngine.getRootName(pc, state.accidentalMode, state.notationMode);
+          const isActive = activePcs.includes(pc);
+          html += `
+            <button type="button" onclick="App.toggleManualReverseNote(${pc})"
+              class="px-3.5 py-2 rounded-lg text-xs font-mono font-semibold border transition
+              ${isActive ? 'bg-brand-600 text-white border-brand-600 shadow-2xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400'}">
+              ${label}
+            </button>
+          `;
+        }
+        container.innerHTML = html;
+      }
+
+      function toggleFretboardCell(stringIdx, fret) {
+        if (state.reverseFrets[stringIdx] === fret) {
+          state.reverseFrets[stringIdx] = -1;
+        } else {
+          state.reverseFrets[stringIdx] = fret;
+        }
+        renderInteractiveFretboard();
+        renderReverseNoteButtons();
+        updateReverseResults();
+      }
+
+      function toggleManualReverseNote(pc) {
+        const idx = state.reverseManualPcs.indexOf(pc);
+        if (idx >= 0) {
+          state.reverseManualPcs.splice(idx, 1);
+        } else {
+          state.reverseManualPcs.push(pc);
+        }
+        renderReverseNoteButtons();
+        updateReverseResults();
+      }
+
+      function clearReverseFinder() {
+        state.reverseFrets = [-1, -1, -1, -1, -1, -1];
+        state.reverseManualPcs = [];
+        renderInteractiveFretboard();
+        renderReverseNoteButtons();
+        updateReverseResults();
+      }
+
+      function getActiveReversePcs() {
+        const pcs = [...state.reverseManualPcs];
+        let lowestMidi = Infinity;
+        let bassPc = null;
+
+        for (let s = 0; s < 6; s++) {
+          const f = state.reverseFrets[s];
+          if (f >= 0) {
+            const midi = MusicTheoryEngine.STANDARD_TUNING_MIDI[s] + f;
+            const pc = midi % 12;
+            pcs.push(pc);
+            if (midi < lowestMidi) {
+              lowestMidi = midi;
+              bassPc = pc;
+            }
+          }
+        }
+        return { pcs: [...new Set(pcs)], bassPc };
+      }
+
+      function updateReverseResults() {
+        const { pcs, bassPc } = getActiveReversePcs();
+        const badge = document.getElementById('reverse-selected-notes-badge');
+        const container = document.getElementById('reverse-results-container');
+        if (!badge || !container) return;
+
+        if (pcs.length === 0) {
+          badge.textContent = 'Note selezionate: nessuna';
+          container.innerHTML = `
+            <div class="bg-white rounded-xl border border-slate-200 p-8 text-center">
+              <p class="text-sm font-medium text-slate-700">Seleziona almeno 2 o 3 note sulla tastiera o dai pulsanti cromatici per identificare l'accordo.</p>
+              <p class="text-xs text-slate-500 mt-1">Esempio: seleziona Fa#, Re e La (anche senza toccare la corda a vuoto) per riconoscere immediatamente Re Maggiore.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const noteNames = pcs.map(pc => MusicTheoryEngine.getRootName(pc, state.accidentalMode, state.notationMode));
+        badge.textContent = `Note selezionate (${pcs.length}): ${noteNames.join(' – ')}`;
+
+        if (pcs.length < 2) {
+          container.innerHTML = `
+            <div class="bg-white rounded-xl border border-slate-200 p-6 text-center text-sm text-slate-600">
+              Hai selezionato solo la nota <strong>${noteNames[0]}</strong>. Aggiungi almeno un'altra nota per formare un intervallo o un accordo.
+            </div>
+          `;
+          return;
+        }
+
+        const matches = ReverseChordEngine.identifyChords(pcs, bassPc, state.accidentalMode, state.notationMode);
+
+        if (matches.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-xl border border-slate-200 p-6 text-center">
+              <p class="text-sm font-semibold text-slate-800">Nessun accordo standard corrisponde esattamente all'insieme (${noteNames.join(' – ')}).</p>
+              <p class="text-xs text-slate-500 mt-1">Prova a rimuovere eventuali note dissonanti o utilizza il Costruttore di Accordi.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Interpretazioni Armoniche Riconosciute (${matches.length})</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${matches.map(m => {
+              const voicings = VoicingEngine.searchPlayableVoicings(m.theory, 2);
+              const expl = MusicTheoryEngine.generateDynamicExplanation(m.theory, voicings[0] || null);
+              return `
+                <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between space-y-3">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="text-xl font-mono font-bold text-slate-900">${m.theory.symbol}</span>
+                          ${m.theory.symbol !== m.theory.symbolEn ? `<span class="text-xs font-mono text-slate-400">(${m.theory.symbolEn})</span>` : ''}
+                          <span class="px-2 py-0.5 rounded text-xs font-semibold ${m.score >= 95 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-brand-50 text-brand-700 border border-brand-200'}">
+                            Compatibilità ${m.score}%
+                          </span>
+                          ${m.isAmbiguous ? `<span class="px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">Enarmonico / Ambiguo</span>` : ''}
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">${m.theory.fullName}</p>
+                      </div>
+                      <button type="button" onclick="App.openChordModal(${m.theory.rootPc}, '${m.theory.typeId}', ${m.theory.bassPc})" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 shrink-0">
+                        Scheda →
+                      </button>
+                    </div>
+
+                    <div class="mt-3 flex flex-wrap gap-2 text-xs">
+                      <span class="bg-slate-50 px-2.5 py-1 rounded border border-slate-200 font-mono">Note: <strong>${m.theory.tones.map(t => t.note).join(' – ')}</strong></span>
+                      <span class="bg-slate-50 px-2.5 py-1 rounded border border-slate-200 font-mono">Formula: <strong>${m.theory.intervals.join(' – ')}</strong></span>
+                    </div>
+
+                    ${m.missingNotes.length > 0 ? `
+                      <p class="text-[11px] text-amber-700 mt-2">Note teoriche non presenti nella selezione: <strong>${m.missingNotes.join(', ')}</strong></p>
+                    ` : ''}
+
+                    <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">${expl.simpleText}</p>
+                  </div>
+
+                  ${voicings.length > 0 ? `
+                    <div class="pt-3 border-t border-slate-100 flex items-center gap-3">
+                      <div class="w-28 shrink-0">${FretboardSVG.render(voicings[0], { compact: true })}</div>
+                      <div class="text-xs text-slate-600 space-y-1">
+                        <div class="font-semibold text-slate-800">${voicings[0].category}</div>
+                        <div class="font-mono">Tasti: ${voicings[0].fretPattern}</div>
+                        <div class="font-mono">Dita: ${voicings[0].fingerPattern}</div>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // ========================================================================
+      // SEZIONE 6: SCHEDA DETTAGLIO COMPLETA (MOBILE-FIRST DESIGN)
+      // ========================================================================
+      function openChordModal(rootPc, typeId, bassPc = null) {
+        const normalizedBass = (bassPc === null || bassPc === undefined || bassPc === 'null' || bassPc === rootPc) ? null : Number(bassPc);
+        const theory = MusicTheoryEngine.buildChordTheory(Number(rootPc), typeId, normalizedBass, state.accidentalMode, state.notationMode);
+        const voicings = VoicingEngine.searchPlayableVoicings(theory, 6);
+
+        state.currentModalChord = theory;
+        state.currentModalVoicings = voicings;
+        state.currentModalVoicingIdx = 0;
+
+        addToHistory({
+          key: `${theory.rootPc}_${theory.typeId}_${theory.bassPc ?? 'none'}`,
+          rootPc: theory.rootPc,
+          typeId: theory.typeId,
+          bassPc: theory.bassPc
+        });
+
+        renderModalContent();
+        const modalEl = document.getElementById('chord-detail-modal');
+        modalEl.classList.remove('hidden');
+        modalEl.scrollTop = 0;
+        document.body.classList.add('overflow-hidden');
+      }
+
+      function closeModal() {
+        document.getElementById('chord-detail-modal').classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
+
+      function selectModalVoicing(idx) {
+        state.currentModalVoicingIdx = idx;
+        renderModalContent();
+      }
+
+      function setExplanationLevel(level) {
+        state.explanationLevel = level;
+        renderModalContent();
+      }
+
+      function renderModalContent() {
+        const theory = state.currentModalChord;
+        if (!theory) return;
+
+        const voicings = state.currentModalVoicings;
+        const v = voicings[state.currentModalVoicingIdx] || null;
+        const expl = MusicTheoryEngine.generateDynamicExplanation(theory, v);
+        const similarIds = MusicTheoryEngine.getSimilarChords(theory.rootPc, theory.typeId);
+
+        document.getElementById('modal-chord-title').textContent = theory.fullName;
+        document.getElementById('modal-chord-symbol').textContent = theory.symbol;
+        document.getElementById('modal-chord-subtitle').textContent = `${theory.structure} • 6 & 12 Corde`;
+
+        const invBadge = document.getElementById('modal-chord-inversion-badge');
+        if (theory.inversionInfo.isSlash) {
+          invBadge.textContent = theory.inversionInfo.label;
+          invBadge.classList.remove('hidden');
+        } else {
+          invBadge.classList.add('hidden');
+        }
+
+        const itemKey = `${theory.rootPc}_${theory.typeId}`;
+        const isFav = state.favorites.some(f => f.key === itemKey);
+        const favIcon = document.getElementById('modal-fav-icon');
+        if (isFav) {
+          favIcon.classList.add('text-brand-600', 'fill-brand-600');
+        } else {
+          favIcon.classList.remove('text-brand-600', 'fill-brand-600');
+        }
+
+        const body = document.getElementById('modal-chord-body');
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- COLONNA SINISTRA: Diteggiature & Diagramma Vettoriale -->
+            <div class="lg:col-span-5 space-y-4">
+              <div>
+                <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                  Posizioni Disponibili (${voicings.length})
+                </span>
+                <div class="flex flex-wrap gap-2">
+                  ${voicings.map((voic, idx) => `
+                    <button type="button" onclick="App.selectModalVoicing(${idx})" class="px-3 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 ${idx === state.currentModalVoicingIdx ? 'bg-brand-600 text-white border-brand-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:border-brand-400'}">
+                      #${idx + 1} ${voic.category.replace('Posizione ', '')} ${voic.minFret > 1 && voic.baseFret > 1 ? `(${voic.baseFret}°)` : ''}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Box Diagramma Centrale Ben Dimensionato su Mobile -->
+              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5">
+                <div class="max-w-[265px] mx-auto">
+                  ${v ? FretboardSVG.render(v, { compact: false }) : '<p class="text-sm text-slate-500 text-center py-8">Nessuna diteggiatura disponibile</p>'}
+                </div>
+                <div class="mt-4">
+                  ${FretboardSVG.renderLegend()}
+                </div>
+              </div>
+
+              <!-- Dettagli Esecutivi Compatti e Leggibili -->
+              ${v ? `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 text-xs">
+                  <h4 class="font-bold text-slate-900 uppercase tracking-wider text-[11px] border-b border-slate-100 pb-2">Esecuzione sulla Tastiera (#${state.currentModalVoicingIdx + 1})</h4>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                      <span class="text-slate-500 block text-[11px]">Tasti</span>
+                      <strong class="font-mono text-slate-900 text-sm">${v.fretPattern}</strong>
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                      <span class="text-slate-500 block text-[11px]">Dita</span>
+                      <strong class="font-mono text-slate-900 text-sm">${v.fingerPattern}</strong>
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                      <span class="text-slate-500 block text-[11px]">Tasto Iniziale</span>
+                      <strong class="font-mono text-slate-900 text-sm">${v.baseFret}° tasto</strong>
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                      <span class="text-slate-500 block text-[11px]">Barrè</span>
+                      <strong class="text-slate-900 text-sm">${v.barre ? `Tasto ${v.barre.fret} (dito ${v.barre.finger})` : 'Nessuno'}</strong>
+                    </div>
+                  </div>
+                  <div class="pt-1 space-y-1.5 text-xs">
+                    <div><span class="text-slate-500">Note suonate:</span> <strong class="text-slate-900">${v.playedStrings.map(s => `${s.stringLabel}: ${s.note}`).join(' • ')}</strong></div>
+                    <div><span class="text-slate-500">Corde a vuoto (O):</span> <strong class="text-slate-900">${v.openStrings.length > 0 ? v.openStrings.join(', ') : 'Nessuna'}</strong></div>
+                    <div><span class="text-slate-500">Corde mute (X):</span> <strong class="text-slate-900">${v.mutedStrings.length > 0 ? v.mutedStrings.join(', ') : 'Nessuna'}</strong></div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- COLONNA DESTRA: Costruzione Armonica & Spiegazione Teorica -->
+            <div class="lg:col-span-7 space-y-5">
+              <!-- Griglia Sintesi Armonica 2x2 su Mobile, 3x2 su Tablet/Desktop -->
+              <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 font-bold text-xs uppercase tracking-wider text-slate-700">
+                  Struttura Armonica e Intervalli
+                </div>
+                <div class="p-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="text-slate-500 block text-[11px]">Formula</span>
+                    <strong class="font-mono text-slate-900 text-sm mt-0.5 block">${theory.intervals.join(' – ')}</strong>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="text-slate-500 block text-[11px]">Note Costitutive</span>
+                    <strong class="font-mono text-brand-700 text-sm mt-0.5 block">${theory.tones.map(t => t.note).join(' – ')}</strong>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="text-slate-500 block text-[11px]">Gradi Musicali</span>
+                    <strong class="font-mono text-slate-900 text-sm mt-0.5 block">${theory.tones.map(t => t.degree).join(' – ')}</strong>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="text-slate-500 block text-[11px]">Fondamentale</span>
+                    <strong class="font-mono text-slate-900 text-sm mt-0.5 block">${theory.rootName}</strong>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="text-slate-500 block text-[11px]">Nota al Basso</span>
+                    <strong class="font-mono text-slate-900 text-sm mt-0.5 block">${theory.bassName || theory.rootName}</strong>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="text-slate-500 block text-[11px]">Simbolo Int.</span>
+                    <strong class="font-mono text-slate-700 text-sm mt-0.5 block">${theory.symbolEn}</strong>
+                  </div>
+                </div>
+
+                <!-- Tabella Intervalli Semplificata -->
+                <div class="px-4 pb-4 overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="border-b border-slate-200 text-slate-500">
+                        <th class="py-2 font-semibold">Nota</th>
+                        <th class="py-2 font-semibold">Intervallo</th>
+                        <th class="py-2 font-semibold">Semitoni</th>
+                        <th class="py-2 font-semibold">Funzione</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${theory.tones.map(t => `
+                        <tr>
+                          <td class="py-2 font-mono font-bold text-slate-900">${t.note}</td>
+                          <td class="py-2 font-mono text-brand-700 font-semibold">${t.interval} (${t.degree})</td>
+                          <td class="py-2 font-mono text-slate-600">${t.semitones} st</td>
+                          <td class="py-2 text-slate-700">${t.intervalName}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Spiegazione Teorico-Musicale Dinamica -->
+              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-sm font-bold text-slate-900">Spiegazione Teorico-Musicale</h3>
+                  <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200">
+                    <button type="button" onclick="App.setExplanationLevel('simple')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition ${state.explanationLevel === 'simple' ? 'bg-brand-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}">
+                      Principiante
+                    </button>
+                    <button type="button" onclick="App.setExplanationLevel('advanced')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition ${state.explanationLevel === 'advanced' ? 'bg-brand-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}">
+                      Tecnico
+                    </button>
+                  </div>
+                </div>
+
+                <div class="text-sm text-slate-800 leading-relaxed">
+                  ${state.explanationLevel === 'simple' ? expl.simpleText : expl.advancedText}
+                </div>
+
+                ${expl.voicingAnalysis ? `
+                  <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 leading-relaxed">
+                    <strong class="text-slate-900 block mb-1">Analisi della diteggiatura visualizzata:</strong>
+                    ${expl.voicingAnalysis}
+                  </div>
+                ` : ''}
+
+                <div class="text-xs text-slate-700 pt-2.5 border-t border-slate-200 leading-relaxed">
+                  ${expl.comparisonText}
+                </div>
+              </div>
+
+              <!-- Accordi Simili e Correlati -->
+              <div>
+                <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Accordi Simili e Correlati</span>
+                <div class="flex flex-wrap gap-2">
+                  ${similarIds.map(relId => {
+                    const relTheory = MusicTheoryEngine.buildChordTheory(theory.rootPc, relId, null, state.accidentalMode, state.notationMode);
+                    return `
+                      <button type="button" onclick="App.openChordModal(${theory.rootPc}, '${relId}', null)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-500 hover:text-brand-600 active:scale-95 text-xs font-mono font-semibold text-slate-800 transition shadow-2xs">
+                        ${relTheory.symbol} <span class="font-sans font-normal text-slate-500">(${relTheory.typeName.split(' ')[0]})</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // ========================================================================
+      // GESTIONE PREFERITI E CRONOLOGIA
+      // ========================================================================
+      function toggleFavoriteItem(key, rootPc, typeId, bassPc = null) {
+        const cleanBass = (bassPc === null || bassPc === undefined || bassPc === 'null') ? null : Number(bassPc);
+        const idx = state.favorites.findIndex(f => f.key === key);
+        if (idx >= 0) {
+          state.favorites.splice(idx, 1);
+        } else {
+          state.favorites.unshift({ key, rootPc: Number(rootPc), typeId, bassPc: cleanBass });
+        }
+        saveStorage();
+        handleArchiveFilter();
+        renderSavedViews();
+      }
+
+      function toggleModalFavorite() {
+        if (!state.currentModalChord) return;
+        const c = state.currentModalChord;
+        const key = `${c.rootPc}_${c.typeId}`;
+        toggleFavoriteItem(key, c.rootPc, c.typeId, c.bassPc);
+        renderModalContent();
+      }
+
+      function addToHistory(entry) {
+        state.history = state.history.filter(h => h.key !== entry.key);
+        state.history.unshift(entry);
+        if (state.history.length > 16) state.history.pop();
+        saveStorage();
+      }
+
+      function clearFavorites() {
+        state.favorites = [];
+        saveStorage();
+        handleArchiveFilter();
+        renderSavedViews();
+      }
+
+      function clearHistory() {
+        state.history = [];
+        saveStorage();
+        renderSavedViews();
+      }
+
+      function renderSavedViews() {
+        const favGrid = document.getElementById('favorites-grid');
+        const histGrid = document.getElementById('history-grid');
+        document.getElementById('btn-clear-favs').classList.toggle('hidden', state.favorites.length === 0);
+        document.getElementById('btn-clear-hist').classList.toggle('hidden', state.history.length === 0);
+
+        const buildItems = (list) => list.map(entry => {
+          const theory = MusicTheoryEngine.buildChordTheory(entry.rootPc, entry.typeId, entry.bassPc, state.accidentalMode, state.notationMode);
+          const voicings = VoicingEngine.searchPlayableVoicings(theory, 3);
+          return { key: entry.key, rootPc: entry.rootPc, typeId: entry.typeId, theory, voicings };
+        }).filter(x => x.voicings.length > 0);
+
+        const favItems = buildItems(state.favorites);
+        const histItems = buildItems(state.history);
+
+        if (favItems.length === 0) {
+          favGrid.innerHTML = `<p class="col-span-full text-sm text-slate-500 py-4">Non hai ancora salvato nessun accordo nei preferiti. Clicca sull'icona stella in qualsiasi scheda per aggiungerlo.</p>`;
+        } else {
+          renderChordGrid('favorites-grid', favItems);
+        }
+
+        if (histItems.length === 0) {
+          histGrid.innerHTML = `<p class="col-span-full text-sm text-slate-500 py-4">La cronologia è vuota. Apri una scheda accordo per visualizzarla qui.</p>`;
+        } else {
+          renderChordGrid('history-grid', histItems);
+        }
+      }
+
+      return {
+        init,
+        navigate,
+        setNotationMode,
+        toggleTuningBanner,
+        selectRoot,
+        handleArchiveFilter,
+        applySlashPreset,
+        updateSlashTool,
+        updateBuilder,
+        resetBuilder,
+        setBuilderDifficulty,
+        toggleFretboardCell,
+        toggleManualReverseNote,
+        clearReverseFinder,
+        openChordModal,
+        closeModal,
+        selectModalVoicing,
+        setExplanationLevel,
+        toggleFavoriteItem,
+        toggleModalFavorite,
+        clearFavorites,
+        clearHistory
+      };
+    })();
+
+    window.addEventListener('DOMContentLoaded', App.init);
+  </script>
+</body>
+</html>

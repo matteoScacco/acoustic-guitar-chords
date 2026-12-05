@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AcousticChord Pro — Architettura e Teoria degli Accordi per Chitarra Acustica</title>
+  <!-- Favicon vettoriale SVG inline (diagramma accordo / tastiera) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Crect x='7' y='6' width='18' height='2.5' rx='1' fill='%23ffffff'/%3E%3Cline x1='8.5' y1='8.5' x2='8.5' y2='26' stroke='%2393c5fd' stroke-width='1.4'/%3E%3Cline x1='13.5' y1='8.5' x2='13.5' y2='26' stroke='%2393c5fd' stroke-width='1.4'/%3E%3Cline x1='18.5' y1='8.5' x2='18.5' y2='26' stroke='%2393c5fd' stroke-width='1.4'/%3E%3Cline x1='23.5' y1='8.5' x2='23.5' y2='26' stroke='%2393c5fd' stroke-width='1.4'/%3E%3Cline x1='7.5' y1='14.5' x2='24.5' y2='14.5' stroke='%2360a5fa' stroke-width='1.1'/%3E%3Cline x1='7.5' y1='20.5' x2='24.5' y2='20.5' stroke='%2360a5fa' stroke-width='1.1'/%3E%3Ccircle cx='13.5' cy='17.5' r='2.3' fill='%23ffffff'/%3E%3Ccircle cx='18.5' cy='11.5' r='2.3' fill='%23ffffff'/%3E%3Ccircle cx='23.5' cy='23.5' r='2.3' fill='%23ffffff'/%3E%3C/svg%3E" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -119,6 +120,9 @@
         </button>
         <button type="button" data-nav="reverse" onclick="App.navigate('reverse')" class="nav-tab-desktop px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300">
           Ricerca Inversa
+        </button>
+        <button type="button" data-nav="tuner" onclick="App.navigate('tuner')" class="nav-tab-desktop px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300">
+          Accordatore
         </button>
         <button type="button" data-nav="saved" onclick="App.navigate('saved')" class="nav-tab-desktop px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300 flex items-center gap-1.5">
           <span>Preferiti &amp; Cronologia</span>
@@ -361,7 +365,75 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- SEZIONE 5: PREFERITI E CRONOLOGIA                         -->
+    <!-- SEZIONE 5: ACCORDATORE CROMATICO & 6/12 CORDE             -->
+    <!-- ========================================================= -->
+    <section id="view-tuner" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Accordatore Chitarra Acustica</h1>
+            <p class="text-sm text-slate-600 mt-1">Rilevamento microfonico in tempo reale (A4 = 440 Hz) per chitarra acustica a 6 e 12 corde. Nessun dato audio viene registrato o inviato.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="btn-tuner-toggle" onclick="App.toggleTuner()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+              </svg>
+              <span id="btn-tuner-label">Attiva Microfono</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messaggio di stato / eventuale errore permesso microfono -->
+        <div id="tuner-status-banner" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-2">
+          <span id="tuner-status-text">Microfono in standby. Premi <strong>"Attiva Microfono"</strong> per iniziare ad accordare (l'autorizzazione viene richiesta solo su tua azione).</span>
+          <span id="tuner-live-dot" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+        </div>
+
+        <!-- Quadrante Principale dell'Accordatore -->
+        <div class="max-w-xl mx-auto bg-slate-50 rounded-2xl border border-slate-200 p-5 sm:p-7 space-y-5 text-center">
+          <!-- Nota Rilevata e Frequenza -->
+          <div class="space-y-1">
+            <div id="tuner-detected-note" class="text-5xl sm:text-6xl font-mono font-bold text-slate-300 tracking-tight">--</div>
+            <div class="flex items-center justify-center gap-3 text-xs font-mono text-slate-500">
+              <span id="tuner-detected-freq">---.- Hz</span>
+              <span>•</span>
+              <span id="tuner-detected-cents">0 cents</span>
+            </div>
+          </div>
+
+          <!-- Barra / Indicatore Cents (-50 a +50) -->
+          <div class="space-y-2">
+            <div class="relative h-8 bg-white rounded-xl border border-slate-200 overflow-hidden flex items-center">
+              <!-- Tacche di riferimento -->
+              <div class="absolute inset-y-0 left-1/4 w-px bg-slate-200"></div>
+              <div class="absolute inset-y-0 left-1/2 w-0.5 bg-emerald-500 z-10"></div>
+              <div class="absolute inset-y-0 left-3/4 w-px bg-slate-200"></div>
+              <!-- Zona tolleranza intonazione (±4 cents) -->
+              <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-5 bg-emerald-500/15"></div>
+              <!-- Cursore mobile -->
+              <div id="tuner-needle" class="absolute top-1 bottom-1 w-2.5 -ml-[5px] rounded-full bg-slate-400 transition-[left] duration-150 ease-out" style="left: 50%;"></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-mono text-slate-500 px-1">
+              <span>-50 (Calante ♭)</span>
+              <span id="tuner-tune-verdict" class="font-sans font-semibold text-slate-500">In attesa di segnale...</span>
+              <span>+50 (Crescente ♯)</span>
+            </div>
+          </div>
+
+          <!-- Riferimento 6 Corde Standard (E2 - A2 - D3 - G3 - B3 - E4) -->
+          <div class="pt-3 border-t border-slate-200">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">Corde Standard (6 Corde &amp; Coppie 12 Corde)</span>
+            <div id="tuner-strings-grid" class="grid grid-cols-6 gap-1.5 sm:gap-2">
+              <!-- Popolato via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEZIONE 6: PREFERITI E CRONOLOGIA                         -->
     <!-- ========================================================= -->
     <section id="view-saved" class="hidden space-y-6">
       <!-- Preferiti -->
@@ -429,27 +501,31 @@
     </div>
   </div>
 
-  <!-- BOTTOM NAVIGATION BAR (MOBILE FIRST - 5 TAB PULITE) -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 px-1 py-1.5 flex items-center justify-around shadow-lg" aria-label="Navigazione mobile">
-    <button type="button" data-nav="archive" onclick="App.navigate('archive')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-brand-600">
+  <!-- BOTTOM NAVIGATION BAR (MOBILE FIRST - 6 TAB COMPATTATE) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 px-0.5 py-1.5 flex items-center justify-around shadow-lg" aria-label="Navigazione mobile">
+    <button type="button" data-nav="archive" onclick="App.navigate('archive')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-1.5 rounded-lg text-brand-600">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-      <span class="text-[11px] font-semibold mt-0.5">Archivio</span>
+      <span class="text-[10px] font-semibold mt-0.5">Archivio</span>
     </button>
-    <button type="button" data-nav="slash" onclick="App.navigate('slash')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-slate-500">
+    <button type="button" data-nav="slash" onclick="App.navigate('slash')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-1.5 rounded-lg text-slate-500">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>
-      <span class="text-[11px] font-medium mt-0.5">Slash</span>
+      <span class="text-[10px] font-medium mt-0.5">Slash</span>
     </button>
-    <button type="button" data-nav="builder" onclick="App.navigate('builder')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-slate-500">
+    <button type="button" data-nav="builder" onclick="App.navigate('builder')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-1.5 rounded-lg text-slate-500">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
-      <span class="text-[11px] font-medium mt-0.5">Builder</span>
+      <span class="text-[10px] font-medium mt-0.5">Builder</span>
     </button>
-    <button type="button" data-nav="reverse" onclick="App.navigate('reverse')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-slate-500">
+    <button type="button" data-nav="reverse" onclick="App.navigate('reverse')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-1.5 rounded-lg text-slate-500">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-      <span class="text-[11px] font-medium mt-0.5">Inversa</span>
+      <span class="text-[10px] font-medium mt-0.5">Inversa</span>
     </button>
-    <button type="button" data-nav="saved" onclick="App.navigate('saved')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-2.5 rounded-lg text-slate-500">
+    <button type="button" data-nav="tuner" onclick="App.navigate('tuner')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-1.5 rounded-lg text-slate-500">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+      <span class="text-[10px] font-medium mt-0.5">Accord.</span>
+    </button>
+    <button type="button" data-nav="saved" onclick="App.navigate('saved')" class="nav-tab-mobile flex flex-col items-center justify-center py-1 px-1.5 rounded-lg text-slate-500">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-      <span class="text-[11px] font-medium mt-0.5">Preferiti</span>
+      <span class="text-[10px] font-medium mt-0.5">Preferiti</span>
     </button>
   </nav>
 
@@ -1644,6 +1720,205 @@
 
     /**
      * ============================================================================
+     * MODULO 4B: CHROMATIC PITCH TUNER ENGINE (Web Audio API + Autocorrelazione)
+     * Richiede il microfono ESCLUSIVAMENTE su azione esplicita dell'utente.
+     * ============================================================================
+     */
+    const TunerEngine = (() => {
+      let audioCtx = null;
+      let analyser = null;
+      let mediaStream = null;
+      let rafId = null;
+      let isRunning = false;
+      let onPitchCallback = null;
+
+      // Parametri di stabilizzazione visiva (anti-sfarfallio)
+      let smoothedFreq = null;
+      let lastValidTimestamp = 0;
+      let lastUiUpdateTimestamp = 0;
+      const UI_UPDATE_INTERVAL_MS = 85; // ~12 fps: lettura fluida e riposante
+      const SIGNAL_HOLD_MS = 650;       // Mantiene la nota visibile per 0.65s tra un pizzico e l'altro
+
+      // Frequenze standard delle 6 corde (A4 = 440 Hz)
+      const GUITAR_STRINGS = [
+        { strNum: 6, pc: 4,  octave: 2, freq: 82.41 },
+        { strNum: 5, pc: 9,  octave: 2, freq: 110.00 },
+        { strNum: 4, pc: 2,  octave: 3, freq: 146.83 },
+        { strNum: 3, pc: 7,  octave: 3, freq: 196.00 },
+        { strNum: 2, pc: 11, octave: 3, freq: 246.94 },
+        { strNum: 1, pc: 4,  octave: 4, freq: 329.63 }
+      ];
+
+      // Algoritmo di autocorrelazione normalizzata (McLeod / YIN semplificato)
+      function autoCorrelate(buffer, sampleRate) {
+        const size = buffer.length;
+        let rms = 0;
+        for (let i = 0; i < size; i++) {
+          const val = buffer[i];
+          rms += val * val;
+        }
+        rms = Math.sqrt(rms / size);
+        // Soglia RMS leggermente più alta per ignorare rumori ambientali deboli
+        if (rms < 0.018) return -1;
+
+        let r1 = 0;
+        let r2 = size - 1;
+        const thres = 0.2;
+        for (let i = 0; i < size / 2; i++) {
+          if (Math.abs(buffer[i]) < thres) { r1 = i; break; }
+        }
+        for (let i = 1; i < size / 2; i++) {
+          if (Math.abs(buffer[size - i]) < thres) { r2 = size - i; break; }
+        }
+
+        const trimmed = buffer.slice(r1, r2);
+        const trimSize = trimmed.length;
+        if (trimSize < 32) return -1;
+
+        const c = new Float32Array(trimSize);
+        for (let i = 0; i < trimSize; i++) {
+          let sum = 0;
+          for (let j = 0; j < trimSize - i; j++) {
+            sum += trimmed[j] * trimmed[j + i];
+          }
+          c[i] = sum;
+        }
+
+        let d = 0;
+        while (d < trimSize - 1 && c[d] > c[d + 1]) d++;
+
+        let maxVal = -1;
+        let maxPos = -1;
+        for (let i = d; i < trimSize; i++) {
+          if (c[i] > maxVal) {
+            maxVal = c[i];
+            maxPos = i;
+          }
+        }
+        if (maxPos <= 0 || maxPos >= trimSize - 1) return -1;
+
+        // Controllo confidenza picco di autocorrelazione (evita salti d'ottava/armoniche)
+        if (c[0] > 0 && (maxVal / c[0]) < 0.55) return -1;
+
+        // Interpolazione parabolica per precisione sub-campione
+        const x1 = c[maxPos - 1];
+        const x2 = c[maxPos];
+        const x3 = c[maxPos + 1];
+        const a = (x1 + x3 - 2 * x2) / 2;
+        const b = (x3 - x1) / 2;
+        const T0 = a ? maxPos - b / (2 * a) : maxPos;
+
+        const freq = sampleRate / T0;
+        // Range utile chitarra acustica 6 e 12 corde (da ~70 Hz a ~750 Hz)
+        if (freq < 70 || freq > 750) return -1;
+        return freq;
+      }
+
+      function freqToNoteData(freq) {
+        const noteNum = 12 * (Math.log(freq / 440) / Math.log(2)) + 69;
+        const roundedMidi = Math.round(noteNum);
+        const cents = Math.round((noteNum - roundedMidi) * 100);
+        const pc = ((roundedMidi % 12) + 12) % 12;
+        const octave = Math.floor(roundedMidi / 12) - 1;
+        return { freq, midi: roundedMidi, pc, octave, cents };
+      }
+
+      async function start(callback) {
+        if (isRunning) return { ok: true };
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          return {
+            ok: false,
+            error: 'Il browser non supporta l\'accesso al microfono oppure la pagina non è aperta su HTTPS / localhost.'
+          };
+        }
+
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          });
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          const source = audioCtx.createMediaStreamSource(mediaStream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 4096;
+          source.connect(analyser);
+
+          isRunning = true;
+          smoothedFreq = null;
+          lastValidTimestamp = 0;
+          lastUiUpdateTimestamp = 0;
+          onPitchCallback = callback;
+          const buffer = new Float32Array(analyser.fftSize);
+
+          const loop = (now) => {
+            if (!isRunning) return;
+            analyser.getFloatTimeDomainData(buffer);
+            const rawFreq = autoCorrelate(buffer, audioCtx.sampleRate);
+
+            if (rawFreq > 0) {
+              // Se la nuova frequenza è vicina alla precedente (< 1 semitono), applica filtro passa-basso (EMA)
+              if (smoothedFreq && Math.abs(12 * Math.log2(rawFreq / smoothedFreq)) < 0.8) {
+                smoothedFreq = smoothedFreq * 0.72 + rawFreq * 0.28;
+              } else {
+                smoothedFreq = rawFreq;
+              }
+              lastValidTimestamp = now;
+            } else if (now - lastValidTimestamp > SIGNAL_HOLD_MS) {
+              smoothedFreq = null;
+            }
+
+            if (now - lastUiUpdateTimestamp >= UI_UPDATE_INTERVAL_MS) {
+              lastUiUpdateTimestamp = now;
+              if (onPitchCallback) {
+                onPitchCallback(smoothedFreq ? freqToNoteData(smoothedFreq) : null);
+              }
+            }
+
+            rafId = requestAnimationFrame(loop);
+          };
+          rafId = requestAnimationFrame(loop);
+          return { ok: true };
+        } catch (err) {
+          stop();
+          return {
+            ok: false,
+            error: 'Autorizzazione microfono negata o dispositivo non disponibile. Controlla i permessi del browser.'
+          };
+        }
+      }
+
+      function stop() {
+        isRunning = false;
+        smoothedFreq = null;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+        if (audioCtx) {
+          audioCtx.close().catch(() => {});
+          audioCtx = null;
+        }
+        analyser = null;
+      }
+
+      return {
+        GUITAR_STRINGS,
+        start,
+        stop,
+        isRunning: () => isRunning
+      };
+    })();
+
+    /**
+     * ============================================================================
      * MODULO 5: APPLICAZIONE PRINCIPALE & UI CONTROLLER
      * ============================================================================
      */
@@ -1674,6 +1949,7 @@
         initSlashSelectors();
         initBuilderSelectors();
         initReverseFinderUI();
+        renderTunerStringsGrid(null);
 
         document.getElementById('badge-total-chords').textContent = ALL_ARCHIVE_CHORDS.length;
         updateFavBadge();
@@ -1763,6 +2039,7 @@
         initBuilderSelectors(true);
         renderInteractiveFretboard();
         renderReverseNoteButtons();
+        renderTunerStringsGrid(null);
         handleArchiveFilter();
         updateSlashTool();
         updateBuilder();
@@ -1784,8 +2061,13 @@
       }
 
       function navigate(viewId) {
+        // Se si esce dalla tab accordatore, spegne automaticamente il microfono
+        if (state.activeView === 'tuner' && viewId !== 'tuner' && TunerEngine.isRunning()) {
+          stopTunerUI();
+        }
+
         state.activeView = viewId;
-        const views = ['archive', 'slash', 'builder', 'reverse', 'saved'];
+        const views = ['archive', 'slash', 'builder', 'reverse', 'tuner', 'saved'];
         views.forEach(v => {
           const el = document.getElementById(`view-${v}`);
           if (el) el.classList.toggle('hidden', v !== viewId);
@@ -1807,7 +2089,144 @@
         });
 
         if (viewId === 'saved') renderSavedViews();
+        if (viewId === 'tuner') renderTunerStringsGrid(null);
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ========================================================================
+      // SEZIONE 5: ACCORDATORE (RICHIESTA MICROFONO ON-DEMAND)
+      // ========================================================================
+      let lastRenderedStringKey = '';
+
+      function renderTunerStringsGrid(activeNoteData) {
+        const grid = document.getElementById('tuner-strings-grid');
+        if (!grid) return;
+
+        // Evita di ricostruire il DOM ad ogni fotogramma se lo stato delle corde non è cambiato
+        let matchedStr = null;
+        let isInTune = false;
+        if (activeNoteData) {
+          matchedStr = TunerEngine.GUITAR_STRINGS.find(
+            s => s.pc === activeNoteData.pc && Math.abs(activeNoteData.freq - s.freq) < 25
+          );
+          if (matchedStr) {
+            isInTune = Math.abs(activeNoteData.cents) <= 4;
+          }
+        }
+        const stateKey = `${state.notationMode}_${matchedStr ? matchedStr.strNum : 'none'}_${isInTune}`;
+        if (stateKey === lastRenderedStringKey && grid.children.length > 0) return;
+        lastRenderedStringKey = stateKey;
+
+        grid.innerHTML = TunerEngine.GUITAR_STRINGS.map(s => {
+          const noteName = MusicTheoryEngine.getRootName(s.pc, state.accidentalMode, state.notationMode);
+          const isMatched = matchedStr && matchedStr.strNum === s.strNum;
+
+          return `
+            <div class="p-2 rounded-xl border text-center
+              ${isMatched && isInTune
+                ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
+                : (isMatched ? 'bg-brand-600 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200')}">
+              <div class="text-[10px] opacity-75 font-mono">${s.strNum}ª</div>
+              <div class="text-sm font-mono font-bold">${noteName}${s.octave}</div>
+              <div class="text-[10px] opacity-75 font-mono">${s.freq.toFixed(0)}Hz</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      async function toggleTuner() {
+        if (TunerEngine.isRunning()) {
+          stopTunerUI();
+          return;
+        }
+
+        const statusText = document.getElementById('tuner-status-text');
+        statusText.innerHTML = 'Richiesta autorizzazione microfono al browser in corso...';
+
+        const res = await TunerEngine.start((pitchData) => {
+          updateTunerDisplay(pitchData);
+        });
+
+        if (!res.ok) {
+          statusText.innerHTML = `<span class="text-rose-700 font-semibold">${res.error}</span>`;
+          return;
+        }
+
+        const btn = document.getElementById('btn-tuner-toggle');
+        const label = document.getElementById('btn-tuner-label');
+        const dot = document.getElementById('tuner-live-dot');
+        btn.classList.remove('bg-brand-600', 'hover:bg-brand-700');
+        btn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+        label.textContent = 'Disattiva Microfono';
+        statusText.innerHTML = 'Microfono attivo. Pizzica una corda a vuoto della tua chitarra acustica.';
+        dot.classList.remove('hidden');
+      }
+
+      function stopTunerUI() {
+        TunerEngine.stop();
+        const btn = document.getElementById('btn-tuner-toggle');
+        const label = document.getElementById('btn-tuner-label');
+        const dot = document.getElementById('tuner-live-dot');
+        const statusText = document.getElementById('tuner-status-text');
+
+        if (btn) {
+          btn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+          btn.classList.add('bg-brand-600', 'hover:bg-brand-700');
+        }
+        if (label) label.textContent = 'Attiva Microfono';
+        if (dot) dot.classList.add('hidden');
+        if (statusText) {
+          statusText.innerHTML = 'Microfono disattivato. Premi <strong>"Attiva Microfono"</strong> quando vuoi accordare.';
+        }
+        updateTunerDisplay(null);
+      }
+
+      function updateTunerDisplay(pitchData) {
+        const noteEl = document.getElementById('tuner-detected-note');
+        const freqEl = document.getElementById('tuner-detected-freq');
+        const centsEl = document.getElementById('tuner-detected-cents');
+        const needleEl = document.getElementById('tuner-needle');
+        const verdictEl = document.getElementById('tuner-tune-verdict');
+        if (!noteEl) return;
+
+        if (!pitchData) {
+          noteEl.textContent = '--';
+          noteEl.className = 'text-5xl sm:text-6xl font-mono font-bold text-slate-300 tracking-tight';
+          freqEl.textContent = '---.- Hz';
+          centsEl.textContent = '0 cents';
+          needleEl.style.left = '50%';
+          needleEl.className = 'absolute top-1 bottom-1 w-2.5 -ml-[5px] rounded-full bg-slate-400 transition-[left] duration-150 ease-out';
+          verdictEl.textContent = TunerEngine.isRunning() ? 'In ascolto...' : 'In attesa di segnale...';
+          verdictEl.className = 'font-sans font-semibold text-slate-500';
+          renderTunerStringsGrid(null);
+          return;
+        }
+
+        const noteName = MusicTheoryEngine.getRootName(pitchData.pc, state.accidentalMode, state.notationMode);
+        const clampedCents = Math.max(-50, Math.min(50, pitchData.cents));
+        const percentPos = 50 + clampedCents;
+        const isInTune = Math.abs(pitchData.cents) <= 4;
+
+        noteEl.textContent = `${noteName}${pitchData.octave}`;
+        noteEl.className = `text-5xl sm:text-6xl font-mono font-bold tracking-tight ${isInTune ? 'text-emerald-600' : 'text-slate-900'}`;
+        freqEl.textContent = `${pitchData.freq.toFixed(1)} Hz`;
+        centsEl.textContent = `${pitchData.cents > 0 ? '+' : ''}${pitchData.cents} cents`;
+
+        needleEl.style.left = `${percentPos}%`;
+        needleEl.className = `absolute top-1 bottom-1 w-2.5 -ml-[5px] rounded-full transition-[left] duration-150 ease-out ${isInTune ? 'bg-emerald-600' : 'bg-amber-500'}`;
+
+        if (isInTune) {
+          verdictEl.textContent = 'Intonata ✓';
+          verdictEl.className = 'font-sans font-bold text-emerald-600';
+        } else if (pitchData.cents < 0) {
+          verdictEl.textContent = 'Calante (tendi la corda)';
+          verdictEl.className = 'font-sans font-semibold text-amber-700';
+        } else {
+          verdictEl.textContent = 'Crescente (allenta la corda)';
+          verdictEl.className = 'font-sans font-semibold text-amber-700';
+        }
+
+        renderTunerStringsGrid(pitchData);
       }
 
       // ========================================================================
@@ -2794,6 +3213,7 @@
         toggleFretboardCell,
         toggleManualReverseNote,
         clearReverseFinder,
+        toggleTuner,
         openChordModal,
         closeModal,
         selectModalVoicing,

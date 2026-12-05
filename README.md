@@ -1,77 +1,41 @@
-# 🎸 AcousticChordPro — Motore Armonico & Prontuario per Chitarra Acustica
+# AcousticChordPro — Piattaforma Accordi & Accordatore per Chitarra Acustica
 
-> **Motore algoritmico di accordi per chitarra acustica, risolutore di diteggiature sulla tastiera e visualizzatore di teoria musicale.**  
-> Zero dipendenze runtime, diagrammi vettoriali SVG calcolati in tempo reale, analisi *Slash Chords*, costruttore personalizzato e ricerca inversa.
+Applicazione web single-file per lo studio, la consultazione e l'analisi armonica degli accordi per **chitarra acustica a 6 e 12 corde** (accordatura standard `Mi – La – Re – Sol – Si – Mi` / `E – A – D – G – B – E`), completa di accordatore cromatico in tempo reale.
 
----
+## Caratteristiche Principali
 
-## Panoramica del Progetto
-
-**AcousticChordPro** è un'applicazione web *single-file* (`index.html`) progettata per lo studio, la consultazione e l'analisi teorico-pratica degli accordi per **chitarra acustica a 6 e 12 corde** in accordatura standard (`Mi – La – Re – Sol – Si – Mi` / `E – A – D – G – B – E`).
-
-A differenza dei tradizionali prontuari basati su immagini statiche, ogni accordo, diteggiatura e spiegazione musicale viene **calcolato matematicamente e validato nota per nota** da un motore armonico interno scritto in JavaScript puro (ES6+).
-
----
-
-## Funzionalità Principali
-
-* **Archivio Completo su 12 Tonalità Cromatiche (432+ Accordi):**
-  * Copertura integrale delle 12 fondamentali con gestione automatica delle equivalenze enarmoniche (`Do# / Reb`, `Re# / Mib`, `Fa# / Solb`, `Sol# / Lab`, `La# / Sib`).
-  * Famiglie armoniche incluse: *Maggiori, Minori, Settime, Diminuiti, Aumentati, Sospesi (sus2/sus4), Estesi (9, 11, 13), Alterati (b5, #5, b9, #9, #11, b13), Add e Seste*.
-  * Selettore rapido delle fondamentali in primo piano e filtri per famiglia armonica e tipologia di posizione (*aperta, barrè, mobile*).
-* **Doppia Notazione Istantanea (`Do Re Mi` | `C D E`):**
-  * **Notazione Italiana (`Do, Re, Mi, Fa, Sol, La, Si`)** impostata come predefinita.
-  * Passaggio immediato alla **Notazione Internazionale (`C, D, E, F, G, A, B`)** con ricalcolo automatico di diagrammi, formule e spiegazioni.
-* **Diagrammi Vettoriali SVG Calcolati (`FretboardSVG`):**
-  * Rendering nitido a qualsiasi risoluzione e ottimizzato per smartphone.
-  * Indicazione esplicita dei numeri dei tasti sul lato sinistro, corde a vuoto (`O`), corde mute (`X`), dita (`1–4`), barrè e nota reale prodotta alla base di ciascuna corda.
-  * Codifica cromatica dei gradi armonici (*Fondamentale, Terza, Quinta, Settima, Estensioni, Nota al Basso*) con legenda integrata.
-* **Spiegazione Teorico-Musicale Dinamica in Ogni Scheda:**
-  * Ogni accordo dispone di una spiegazione generata dinamicamente dai suoi intervalli effettivi, consultabile in modalità **Principiante** o **Tecnico** (con analisi dei semitoni, tritoni, gradi raddoppiati, note omesse e confronto con accordi paralleli).
-* **Slash Chords & Note al Basso:**
-  * Analisi dedicata per accordi con basso diverso dalla fondamentale (es. `Do/Mi`, `Sol/Si`, `Re/Fa#`, `Lam/Do`, `Fa/Sol`), con distinzione automatica tra **rivolti propri** (1°, 2°, 3° rivolto) e **bassi aggiunti/pedale (non-inversioni)**.
-* **Chord Builder (Costruttore Personalizzato):**
-  * Strumento interattivo per combinare strutture di base, estensioni, alterazioni e nota al basso, generando diteggiature filtrate per livello di difficoltà.
+* **Motore Teorico-Musicale Dinamico (`MusicTheoryEngine`):**
+  * Supporta tutte le **12 tonalità cromatiche** con spelling diatonico automatico delle alterazioni (`#`, `b`, `bb`) e gestione delle equivalenze enarmoniche.
+  * Notazione **Italiana (`Do, Re, Mi, Fa, Sol, La, Si`)** impostata come predefinita con commutazione istantanea alla notazione **Internazionale (`C, D, E, F, G, A, B`)**.
+  * Generazione automatica della spiegazione teorica (livello *Principiante* e *Tecnico*) per ogni singolo accordo, inclusa l'analisi delle voci omesse e raddoppiate nella diteggiatura attiva.
+* **Archivio Completo (432 Accordi Teorici):**
+  * Selettore rapido delle 12 fondamentali in primo piano e filtri per famiglia armonica (Triadi, Seste, Settime, Diminuiti/Aumentati, Sospesi, Estesi `9/11/13`, Alterati) e tipologia di diteggiatura (aperta, barrè, mobile).
+* **Diagrammi Vettoriali SVG (`FretboardSVG`):**
+  * Generati matematicamente al momento, con indicazione dei numeri di tasto, dita (`1–4`), barrè, corde aperte (`O`), corde mute (`X`), nota reale prodotta su ogni corda e codifica cromatica dei gradi armonici.
+* **Slash Chords & Analisi delle Inversioni:**
+  * Combina qualsiasi accordo con una nota al basso e distingue automaticamente i **rivolti propri** (1°, 2°, 3° rivolto) dagli **slash chord non-inversione** (pedali o bassi aggiunti).
+* **Chord Builder (Costruttore Armonico):**
+  * Permette di costruire accordi personalizzati combinando fondamentale, struttura di base, estensioni (`9`, `11`, `13`), alterazioni (`b5`, `#5`, `b9`, `#9`, `#11`, `b13`) e nota al basso.
 * **Reverse Chord Finder (Ricerca Inversa):**
-  * Tastiera interattiva a 6 corde × 12 tasti e selettore rapido delle classi di altezza per riconoscere accordi partendo dalle note (anche senza selezionare esplicitamente le corde a vuoto).
+  * Tastiera interattiva a 6 corde × 12 tasti, selettore rapido delle classi di altezza e **acquisizione guidata corda per corda via microfono** per riconoscere accordi partendo dalle note (anche senza selezionare esplicitamente le corde a vuoto).
+* **Accordatore Cromativo & 6/12 Corde (`TunerEngine`):**
+  * Rilevamento microfonico in tempo reale tramite Web Audio API e autocorrelazione (`A4 = 440 Hz`), con stabilizzazione anti-sfarfallio (aggiornamento fluido a ~12 fps, filtro EMA e tempo di tenuta del segnale).
+  * L'accesso al microfono viene richiesto **esclusivamente** su azione esplicita dell'utente nella tab dedicata e chiuso automaticamente all'uscita.
 * **Preferiti & Cronologia Locale:**
   * Salvataggio persistente tramite `localStorage` senza necessità di registrazione.
 
----
-
 ## Architettura Tecnica
 
-L'intera applicazione è racchiusa in `index.html` ed è organizzata in **5 moduli incapsulati (IIFE)**:
+L'intera applicazione è racchiusa in `index.html` ed è organizzata in **6 moduli incapsulati (IIFE)**:
 
 1. **`MusicTheoryEngine`**: Aritmetica modulare MIDI (`mod 12`), algoritmo di spelling diatonico bi-dimensionale per le alterazioni, classificazione dei rivolti e generatore testuale della teoria musicale.
 2. **`VoicingEngine`**: Motore di ricerca e validazione delle diteggiature su 3 livelli (posizioni aperte verificate, forme trasponibili CAGED e risolutore algoritmico con vincolo ergonomico massimo di 4 tasti).
 3. **`FretboardSVG`**: Generatore geometrico di diagrammi `<svg>` responsivi.
-4. **`ReverseChordEngine`**: Motore di riconoscimento inverso basato su insiemi di *pitch classes* e gestione delle ambiguità enarmoniche.
-5. **`App`**: Controller dell'interfaccia *mobile-first*, gestione dello stato e persistenza su `localStorage`.
+4. **`ReverseChordEngine`**: Motore di riconoscimento inverso basato su insiemi di *pitch classes*, acquisizione guidata corda per corda e gestione delle ambiguità enarmoniche.
+5. **`TunerEngine`**: Analizzatore di frequenza fondamentale in tempo reale basato su autocorrelazione, interpolazione parabolica e filtro di stabilizzazione visiva (on-demand, zero trasmissione dati).
+6. **`App`**: Controller dell'interfaccia *mobile-first* a 6 tab, gestione dello stato e persistenza su `localStorage`.
 
----
+## Utilizzo
 
-## Utilizzo e Installazione
-
-Non è richiesto alcun processo di build, bundler o server backend:
-
-1. Clona il repository:
-   ```bash
-   git clone https://github.com/tuo-utente/acoustic-chord-engine.git
-   ```
-2. Apri il file `index.html` direttamente in qualsiasi browser moderno (Chrome, Safari, Firefox, Edge) su desktop, tablet o smartphone.
-
----
-
-## Roadmap & Sviluppi Futuri
-
-* [ ] Integrazione di un foglio di stile CSS interno per rendere l'applicazione 100% operativa anche completamente offline (rimuovendo il CDN di Tailwind).
-* [ ] Paginazione progressiva nell'archivio completo per ottimizzare ulteriormente le prestazioni su dispositivi mobile datati.
-* [ ] Aggiunta della sezione **Enciclopedia di Teoria Musicale** strutturata per livelli.
-* [ ] Calcolatore di **Capotasto Mobile (Capo Calculator)** integrato nella scheda di ogni accordo.
-
----
-
-## Licenza
-
-Distribuito sotto licenza **MIT**. Consulta il file `LICENSE` per maggiori informazioni.
+1. Apri `index.html` in qualsiasi browser moderno (desktop, iOS Safari, Android Chrome).
+2. *(Nota per l'Accordatore)*: Per motivi di sicurezza dei browser, l'accesso al microfono (`getUserMedia`) richiede che la pagina sia servita tramite **`https://`** oppure **`http://localhost`** (non funziona se aperta direttamente come file locale `file://`).

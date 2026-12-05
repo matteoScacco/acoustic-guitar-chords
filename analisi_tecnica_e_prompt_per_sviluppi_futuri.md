@@ -111,7 +111,6 @@ Implementa un accordatore cromatico e per chitarra acustica (`E2-A2-D3-G3-B3-E4`
   1. **Dipendenza Esterna Tailwind CDN:** L'inclusione di `https://cdn.tailwindcss.com` impedisce il caricamento degli stili in assenza totale di rete. Estrarre il CSS compilato in un tag `<style>` interno renderà `index.html` un artefatto *offline-first* al 100% (nota: l'accordatore via microfono richiede comunque `https://` o `localhost` per policy di sicurezza dei browser).
   2. **Virtualizzazione / Paginazione Archivio:** Con 432 accordi renderizzati contemporaneamente quando è selezionato `"Tutte"` le fondamentali, su smartphone datati il DOM contiene oltre 400 elementi `<svg>`. L'introduzione di un caricamento progressivo (*Load More* a blocchi di 24–36 schede o `IntersectionObserver`) ridurrebbe drasticamente l'uso di memoria e il tempo di reflow al cambio di notazione.
   3. **Disambiguazione Etichette Posizioni:** Sostituire il prefisso `#1, #2...` nei pulsanti delle posizioni con `Pos. 1, Pos. 2...` per evitare confusione visiva con il simbolo musicale diesis `#`.
-  4. **Branding:** Sostituire il nome provvisorio `AcousticChordPro` con un marchio originale verificato.
 
 ---
 
@@ -133,7 +132,6 @@ VINCOLI ARCHITETTURALI E MUSICALI OBBLIGATORI (NON MODIFICARE):
 
 MODIFICHE / NUOVE FUNZIONALITÀ DA IMPLEMENTARE ORA:
 [INSERISCI QUI LE TUE RICHIESTE SPECIFICHE, AD ESEMPIO:]
-- Sostituisci il nome "AcousticChordPro" con "[NUOVO NOME DEL SITO]".
 - Rendi `index.html` 100% autonomo offline sostituendo il CDN di Tailwind con un foglio di stile CSS interno puro.
 - Ottimizza le prestazioni dell'Archivio aggiungendo paginazione progressiva ("Mostra altri accordi" a blocchi di 24 schede) quando sono visualizzate tutte le tonalità.
 - Sostituisci le etichette `#1, #2...` delle posizioni con `Pos. 1, Pos. 2...` per evitare ambiguità con il simbolo diesis.
